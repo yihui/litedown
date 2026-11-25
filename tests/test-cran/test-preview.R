@@ -152,6 +152,14 @@ assert('req_header() extracts request headers case-insensitively', {
   (req_header(NULL, 'litedown-data') %==% '')
 })
 
+assert('roam_open() passes the requested source and line to the navigation hook', {
+  calls = list()
+  navigate = function(path, line) calls[[length(calls) + 1]] <<- list(path, line)
+  roam_open('chapter.Rmd', list(line = '12'), navigate)
+  roam_open('index.Rmd', list(path = 'chapter.Rmd', line = '3'), navigate)
+  (calls %==% list(list('chapter.Rmd', 12L), list('chapter.Rmd', 3L)))
+})
+
 assert('error_page() escapes the message and links the CSS', {
   p = error_page('a.css', '<b>oops</b>')
   (has_match(p, 'href="a.css"'))

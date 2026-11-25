@@ -4,7 +4,7 @@
 \alias{roam}
 \title{Preview Markdown and R Markdown files}
 \usage{
-roam(dir = ".", live = TRUE, ...)
+roam(dir = ".", live = TRUE, ..., navigate = NULL)
 }
 \arguments{
 \item{dir}{A directory path.}
@@ -15,6 +15,10 @@ be automatically updated upon modification of local files used by the page
 can manually refresh the page to fully re-render it.}
 
 \item{...}{Other arguments to be passed to \code{\link[xfun:new_app]{xfun::new_app()}}.}
+
+\item{navigate}{An optional function taking a file path and line number,
+called when a source line is opened from the preview. By default, the
+source is opened in an external editor.}
 }
 \value{
 A URL (invisibly) for the preview.

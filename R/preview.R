@@ -11,10 +11,13 @@
 #'   be automatically updated upon modification of local files used by the page
 #'   (e.g., the Markdown file or external CSS/JS/image files). If disabled, you
 #'   can manually refresh the page to fully re-render it.
+#' @param navigate An optional function taking a file path and line number,
+#'   called when a source line is opened from the preview. By default, the
+#'   source is opened in an external editor.
 #' @param ... Other arguments to be passed to [xfun::new_app()].
 #' @return A URL (invisibly) for the preview.
 #' @export
-roam = function(dir = '.', live = TRUE, ...) in_dir(dir, {
+roam = function(dir = '.', live = TRUE, ..., navigate = NULL) in_dir(dir, {
   # a proxy server to return files under inst/resources/
   s = new_app('.litedown', function(path, ...) {
     file_raw(pkg_file('resources', path))
@@ -54,10 +57,7 @@ roam = function(dir = '.', live = TRUE, ...) in_dir(dir, {
     # a heartbeat, so the browser can tell if the server is alive
     if (type == 'ping') return(list(payload = ''))
     if (type == 'open') {
-      xfun:::open_path(
-        query[['path']] %||% path, !dir.exists(path) && is_text_file(file = path),
-        as.integer(query[['line']]) %|% -1L
-      )
+      roam_open(path, query, navigate)
       return(list(payload = 'done'))
     }
     # preview the YAML of a new file with selected features
@@ -115,6 +115,7 @@ roam = function(dir = '.', live = TRUE, ...) in_dir(dir, {
       }
       return(list(payload = resp))
     }
+    if (live) check_time(path)
     # show errors on a page (instead of a plain-text error) so that the page
     # keeps being live and recovers once the error is fixed
     res = catch_page(
@@ -138,6 +139,14 @@ roam = function(dir = '.', live = TRUE, ...) in_dir(dir, {
     res
   }, ...)
 })
+
+roam_open = function(path, query, navigate) {
+  file = query[['path']] %||% path
+  line = as.integer(query[['line']]) %|% -1L
+  if (is.null(navigate)) {
+    xfun:::open_path(file, !dir.exists(path) && is_text_file(file = path), line)
+  } else navigate(file, line)
+}
 
 # get the value of a request header (case-insensitive); '' if not found
 req_header = function(headers, name) {
