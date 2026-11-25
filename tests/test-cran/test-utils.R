@@ -249,6 +249,15 @@ assert('number_sections() numbers parts in Roman numerals, separate from chapter
   (has_match(x, I('main-number">2</span> E')))
 })
 
+assert('number_sections() respects both part and appendix classes', {
+  x = number_sections(c(
+    '<h1>Intro</h1>', '<h1 class="part appendix">Appendix</h1>', '<h1>Details</h1>'
+  ))
+  (has_match(x, I('main-number">1</span> Intro')))
+  (has_match(x, I('section-number">I</span> Appendix')))
+  (has_match(x, I('main-number">A</span> Details')))
+})
+
 assert('auto_identifier() uses prt: for parts', {
   (auto_identifier('<h1 class="part">Intro</h1>') %==% '<h1 id="prt:intro" class="part">Intro</h1>')
 })

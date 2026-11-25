@@ -811,7 +811,7 @@ number_sections = function(x) {
             '<span class="section-number">%s</span> ', as.roman(n_part)
           ))
         }
-        next
+        if (!has_class(z2[i], 'appendix')) next
       }
       # skip unnumbered sections
       if (has_class(z2[i], 'unnumbered')) {
