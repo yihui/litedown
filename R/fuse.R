@@ -882,7 +882,10 @@ fuse_code = function(x, blocks) {
       a = opts[[paste0('attr.', type)]]
       if (type == 'source') {
         # use engine name as class name when `a` is not provided
-        if (is.null(a)) a = paste0('.',  lang)
+        if (is.null(a)) a = c(
+          paste0('.', lang),
+          if (lang %in% names(diagram_js)) paste0('.', lang, '-source')
+        )
         # add line numbers
         if (is_roaming()) a = c(a, lineno_attr(NA, l1 + l2 - 1))
       } else {

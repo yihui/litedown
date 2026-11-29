@@ -114,10 +114,24 @@ assert('raw_text() wraps content in a raw block for a given format', {
 assert('the pele and mermaid engines output diagram code blocks', {
   (is.function(engines('pele')))
   for (e in c('pele', 'mermaid')) {
-    x = fuse(c(sprintf('```{%s, echo = FALSE}', e), 'flowchart LR', '  A --> B', '```'), output = 'markdown')
+    x = fuse(
+      c(sprintf('```{%s}', e), 'flowchart LR', '  A --> B', '```'),
+      output = 'markdown'
+    )
+    (has_match(x, sprintf('``` {.%s .%s-source}\nflowchart LR', e, e)))
     (has_match(x, sprintf('``` ?%s\n', e)))
     h = mark(x)
+    (has_match(h, sprintf(
+      '<pre><code class="language-%s %s-source">', e, e
+    )))
     (has_match(h, sprintf('<pre class="%s">', e)))
+
+    x = fuse(
+      c(sprintf('```{%s, echo = FALSE}', e), 'flowchart LR', '  A --> B', '```'),
+      output = 'markdown'
+    )
+    (has_match(x, !sprintf('``` {.%s .%s-source}\nflowchart LR', e, e)))
+    (has_match(x, sprintf('``` ?%s\n', e)))
   }
 })
 
