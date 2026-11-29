@@ -113,8 +113,12 @@ assert('file_resp() previews a book index alone (2) or as the whole book (3)', {
   (has_match(l, 'index.md\\?preview=2'))
   (has_match(l, I('Run the whole book')))
   (has_match(l, !'a.md\\?preview=3'))
-  # the toolbar Run button runs the whole book for the index, a file otherwise
-  t = in_dir(d, c(dir_title('index.md', '2'), dir_title('a.md', '1')))
+  # the toolbar offers both book-index runs, and one run for other files
+  t = in_dir(d, c(
+    dir_title('index.md', '1'), dir_title('index.md', '2'),
+    dir_title('a.md', '1')
+  ))
+  (has_match(t, 'index.md\\?preview=2'))
   (has_match(t, 'index.md\\?preview=3'))
   (has_match(t, 'a.md\\?preview=2'))
 })

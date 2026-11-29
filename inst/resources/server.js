@@ -287,13 +287,19 @@
   });
   // links to source lines in the traceback of an error page
   $$('.traceback a[href]').forEach(open_link);
+  function set_waiting(el, waiting) {
+    const cls = d.body.classList;
+    if (waiting && cls.contains('waiting')) return false;
+    cls.toggle('waiting', waiting);
+    el && el.classList.toggle('waiting', waiting);
+    return true;
+  }
   function btnSave(e, a) {
     e.preventDefault();
-    const cls = d.body.classList, el = a || $('.buttons .save');
-    if (cls.contains('waiting')) return;
-    cls.add('waiting'); el && el.classList.add('waiting');
+    const el = a || $('.buttons .save');
+    if (!set_waiting(el, true)) return;
     new_req(a ? a.href : location.href, 'save', r => {
-      cls.remove('waiting'); el && el.classList.remove('waiting');
+      set_waiting(el, false);
       const ok = r.status === 200, m = r.responseText.match(/^Rendered and saved: (.+\.html?)$/);
       if (r.failed) return;
       toast(r.responseText, {
@@ -309,6 +315,14 @@
     a.getAttribute('href') === '#' && (a.title += ' (Ctrl + K / Command + K)');
     as_button(a);
     a.onclick = e => btnSave(e, a);
+  });
+  // show the wait status while navigating to a rendered preview
+  function btnRun(e, a) {
+    if (!set_waiting(a, true)) e.preventDefault();
+  }
+  $$('a.run[href], a.run1[href]').forEach(a => {
+    as_button(a);
+    a.onclick = e => btnRun(e, a);
   });
 
   /* ---- file listing ---- */

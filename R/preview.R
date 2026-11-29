@@ -455,11 +455,17 @@ dir_title = function(f, preview = '1') {
     d = if (file_exists(f)) dirname(f) else f
     d = if (d == '.') character() else unlist(strsplit(d, '/'))
     b = basename(f)
+    run_btn = function(n) btn(
+      if (n == '3') '.run1' else '.run',
+      sprintf('%s?preview=%s', b, n),
+      if (n == '2') 'title="Run"'
+    )
+    run = setdiff(if (is_book_index(f)) c('2', '3') else '2', preview)
     c(
       sprintf('[%s/](%s)', c('.', d), c(rev(strrep('../', seq_along(d))), './')),
       if (file_exists(f)) b, if (is_lite_ext(file = f)) c(
-        btn('.save'), if (preview != (n <- if (is_book_index(f)) '3' else '2'))
-          btn('.run', sprintf('%s?preview=%s', b, n), 'title="Run"')
+        btn('.save'),
+        vapply(run, run_btn, '')
       ) else if (is_html_file(f))
         btn('.run', b, 'title="View the HTML page"'),
       if (file_exists(f) && is_text_file(file = f)) btn('.open')
