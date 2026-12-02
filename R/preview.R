@@ -409,8 +409,9 @@ store_book = function(dir, x, index = FALSE) {
 
 # detect project type for a directory (_litedown.yml may be in an upper-level dir)
 proj_info = function(x, d = dirname(x)) {
-  while (length(yaml <- yml_config(d)) == 0) {
-    if (same_path(d, d2 <- file.path(d, '..'))) break
+  repeat {
+    d = normalize_path(d)
+    if (length(yaml <- yml_config(d)) || identical(d2 <- dirname(d), d)) break
     d = d2
   }
   # use the field 'type' if provided, otherwise look for 'book' or 'site'
@@ -424,7 +425,7 @@ proj_info = function(x, d = dirname(x)) {
   }
   list(
     type = type, root = root, yaml = yaml,
-    index = !is.na(root) && is_index(x) && same_path(x, file.path(root, basename(x)))
+    index = !is.na(root) && is_index(x) && same_path(dirname(x), root)
   )
 }
 

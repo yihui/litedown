@@ -67,6 +67,25 @@ assert('proj_info() classifies a directory as default, book, or site', {
   (!is.na(pi2$root))
 })
 
+assert('proj_info() searches parent directories and stops at the filesystem root', {
+  d = tempfile(); dir.create(d)
+  owd = getwd()
+  on.exit({ setwd(owd); unlink(d, recursive = TRUE) }, add = TRUE)
+  dir.create(file.path(d, 'sub'))
+  writeLines('site:', file.path(d, '_litedown.yml'))
+  f = file.path(d, 'sub', 'missing', 'page.Rmd')
+  info = proj_info(f)
+  (info$type %==% 'site')
+  (same_path(info$root, d))
+  setwd(file.path(d, 'sub'))
+  (same_path(proj_info('missing/page.Rmd')$root, d))
+
+  root = normalize_path(tempdir())
+  while (!identical(root, parent <- dirname(root))) root = parent
+  (is.list(proj_info('', root)))
+  (is.list(proj_info('', '/')))
+})
+
 assert('dir_page() renders a directory listing to HTML', {
   d = tempfile(); dir.create(d)
   on.exit(unlink(d, recursive = TRUE), add = TRUE)
