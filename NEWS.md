@@ -34,7 +34,9 @@
 
 - Mermaid and Pele chunks now support `echo = TRUE` without making the echoed source render as a second diagram.
 
-- In the `litedown::roam()` preview of a [book](https://pkg.yihui.org/litedown/book/#sec:live-preview), the Run button of `index.Rmd` in the file listing now previews `index.Rmd` alone, and a new "run to end" button next to it (as well as the Run button in the top toolbar) previews the whole book.
+- In the `litedown::roam()` preview of a [book](https://pkg.yihui.org/litedown/book/#sec:live-preview), the `Run` button of `index.Rmd` in the file listing now previews `index.Rmd` alone, and a new "run to end" button next to it (as well as the Run button in the top toolbar) previews the whole book.
+
+- `fuse_site()` and `fuse_book()` source the project root's `.Rprofile` before rendering each R Markdown file.
 
 - `fuse_book()` and `fuse_site()` show file-level progress; use `quiet = TRUE` to hide it. `fuse_site()` also reports skipped inputs.
 

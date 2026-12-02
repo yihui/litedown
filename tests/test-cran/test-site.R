@@ -192,6 +192,53 @@ assert('fuse_book() renders a book skeleton into a single HTML file', {
   (has_match(h, I('<article class="chapter"')))
 })
 
+assert('fuse_site() sources the project profile for each R Markdown page', {
+  d = tempfile(); dir.create(file.path(d, 'sub'), recursive = TRUE)
+  on.exit(unlink(d, recursive = TRUE), add = TRUE)
+  writeLines(c('site:', '  rebuild: always'), file.path(d, '_litedown.yml'))
+  writeLines(c(
+    "value = readLines('value.txt')",
+    "write('loaded', 'profile.log', append = TRUE)"
+  ), file.path(d, '.Rprofile'))
+  writeLines('site-profile-value', file.path(d, 'value.txt'))
+  page = c('# Page', '', '```{r}', 'cat(value)', '```')
+  writeLines(page, file.path(d, 'index.Rmd'))
+  writeLines(page, file.path(d, 'sub/page.Rmd'))
+  writeLines('# Plain Markdown', file.path(d, 'plain.md'))
+  fuse_site(d, quiet = TRUE)
+  for (f in c('index.html', 'sub/page.html'))
+    (has_match(read_utf8(file.path(d, f)), I('site-profile-value')))
+  (length(readLines(file.path(d, 'profile.log'))) %==% 2L)
+  fuse_site(file.path(d, 'sub/page.Rmd'), quiet = TRUE)
+  (length(readLines(file.path(d, 'profile.log'))) %==% 3L)
+})
+
+assert('fuse_book() sources the project profile before each chapter', {
+  d = tempfile(); dir.create(d)
+  on.exit(unlink(d, recursive = TRUE), add = TRUE)
+  writeLines(c(
+    "count = if (exists('count', inherits = FALSE)) count + 1L else 1L",
+    "value = readLines('value.txt')"
+  ), file.path(d, '.Rprofile'))
+  writeLines('book-profile-value', file.path(d, 'value.txt'))
+  chapter = c('# Chapter', '', '```{r}', 'cat(value, count)', '```')
+  for (f in c('index.Rmd', 'chapter.Rmd')) writeLines(chapter, file.path(d, f))
+  for (mode in c(FALSE, TRUE)) {
+    writeLines(c('book:', paste0('  new_session: ', tolower(mode))),
+      file.path(d, '_litedown.yml'))
+    out = fuse_book(d, 'html', envir = new.env(), quiet = TRUE)
+    (has_match(out, I('book-profile-value 1')))
+    if (mode) {
+      (has_match(out, !I('book-profile-value 2')))
+    } else {
+      (has_match(out, I('book-profile-value 2')))
+    }
+  }
+  writeLines("stop('profile failed')", file.path(d, '.Rprofile'))
+  writeLines(c('book:', '  new_session: false'), file.path(d, '_litedown.yml'))
+  (has_error(fuse_book(d, 'html', envir = new.env(), quiet = TRUE), 'profile failed'))
+})
+
 assert('nav_github() links to the GitHub repo from BugReports in DESCRIPTION', {
   p = tempfile(); dir.create(p)
   on.exit(unlink(p, recursive = TRUE), add = TRUE)

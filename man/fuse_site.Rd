@@ -50,6 +50,11 @@ is a project on its own: it is built in a new R session via \code{\link[=fuse_si
 \code{\link[=fuse_book]{fuse_book()}} (following the same \code{rebuild} rule, based on the newest input
 file of the project), instead of its files being built as pages of the
 parent site.
+
+If the project root contains an \code{.Rprofile}, it is sourced in the new R
+session before rendering each \code{.Rmd} file. Relative paths in the profile
+are resolved from the project root. R may also source a profile at session
+startup, so the project profile can be run more than once.
 }
 \examples{
 # create a minimal book example in the temp dir

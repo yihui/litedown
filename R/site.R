@@ -35,6 +35,11 @@
 #' [fuse_book()] (following the same `rebuild` rule, based on the newest input
 #' file of the project), instead of its files being built as pages of the
 #' parent site.
+#'
+#' If the project root contains an `.Rprofile`, it is sourced in the new R
+#' session before rendering each `.Rmd` file. Relative paths in the profile
+#' are resolved from the project root. R may also source a profile at session
+#' startup, so the project profile can be run more than once.
 #' @param input The root directory of the site, or a vector of input file paths.
 #' @param quiet Whether to show the progress bar or skipped input files.
 #' @return Output file paths (invisibly).
@@ -58,6 +63,7 @@ fuse_site = function(input = '.', quiet = FALSE) {
     input
   }
   root = info$root
+  prof_root = proj_root(input, root)
   output = input_output(inputs)
   cfg = merge_list(list(rebuild = 'outdated'), info$yaml[['site']])
   b = cfg[['rebuild']]
@@ -110,14 +116,14 @@ fuse_site = function(input = '.', quiet = FALSE) {
       mark(x, full_output)
     } else {
       Rscript_call(
-        function(x, opts, set, root, flag, output, giscus) {
+        function(x, opts, set, root, flag, output, giscus, prof_root, f) {
           if (!is.null(opts)) set(
             opts, x, root, list(litedown.roaming = flag), giscus
           )
-          litedown::fuse(x, output, envir = globalenv())
+          f(x, output, globalenv(), prof_root)
         },
         list(x, if (!alone) opts, set_site_options,
-          root, is_roaming(), full_output, cfg[['giscus']]),
+          root, is_roaming(), full_output, cfg[['giscus']], prof_root, fuse_proj),
         fail = paste('Failed to run litedown::fuse() on', x)
       )
     }
@@ -373,6 +379,12 @@ menu_name = function(x) {
 #' `chapter_after` specify text to be added to the beginning and end of each
 #' file, respectively, which accepts some variables (e.g., `$input$` is the
 #' current input file path).
+#'
+#' If the project root contains an `.Rprofile`, it is sourced before rendering
+#' each `.Rmd` file, in `envir` or the new session's global environment when
+#' `new_session` is true. Relative paths in the profile are resolved from the
+#' project root. R may also source a profile at session startup, so the project
+#' profile can be run more than once.
 #' @inheritParams fuse
 #' @param quiet Whether to show file-level progress.
 #' @param input A directory or a vector of file paths. By default, all
@@ -405,6 +417,7 @@ fuse_book = function(
     preview = input[-1]; input = input[1]
   } else preview = NULL
 
+  root = proj_root(input)
   yaml = NULL
   # search for book files or read from config if input is a dir
   if (length(input) == 1 && dir.exists(input)) {
@@ -461,9 +474,9 @@ fuse_book = function(
     out = if (grepl('[.]md$', x)) read_utf8(x) else {
       fmt = paste0('markdown:', format)  # generate intermediate markdown output
       if (cfg$new_session) {
-        Rscript_call(fuse, list(x, fmt))
+        Rscript_call(fuse_proj, list(x, fmt, globalenv(), root))
       } else {
-        fuse(x, fmt, NULL, envir)
+        fuse_proj(x, fmt, envir, root)
       }
     }
     # remove YAML in the preview mode or for non-index chapters since we only need the body
@@ -493,6 +506,18 @@ fuse_book = function(
     body_tag = 'div', css = c(site_css, '@book'), js = site_js
   ), toc = length(preview) == 0)
   fuse_output(input[1], output, unlist(res), full)
+}
+
+proj_root = function(input, root = NULL) {
+  d = if (length(input) == 1 && dir.exists(input)) input else dirname(input[1])
+  if (is.null(root)) root = proj_info('', d)$root
+  if (is.na(root)) d else root
+}
+
+fuse_proj = function(input, output, envir, root) {
+  prof = file.path(root, '.Rprofile')
+  if (file_exists(prof)) sys.source(prof, envir = envir, chdir = TRUE)
+  fuse(input, output, envir = envir)
 }
 
 # read the config file _litedown.yml

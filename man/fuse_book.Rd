@@ -79,6 +79,12 @@ current R session or a separate new R session; \code{chapter_before} and
 \code{chapter_after} specify text to be added to the beginning and end of each
 file, respectively, which accepts some variables (e.g., \verb{$input$} is the
 current input file path).
+
+If the project root contains an \code{.Rprofile}, it is sourced before rendering
+each \code{.Rmd} file, in \code{envir} or the new session's global environment when
+\code{new_session} is true. Relative paths in the profile are resolved from the
+project root. R may also source a profile at session startup, so the project
+profile can be run more than once.
 }
 \examples{
 # create a minimal book example in the temp dir
