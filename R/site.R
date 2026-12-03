@@ -105,8 +105,9 @@ fuse_site = function(input = '.', quiet = FALSE) {
       p$update(length(skipped) + length(projects) + j, length(inputs), x)
       on.exit(p$clear(), add = TRUE)
     }
+    paths = c(basename(x), if (!is.na(root)) relative_path(x, root))
     alone = length(standalone) && any(vapply(
-      standalone, function(p) grepl(glob2rx(p), basename(x)), logical(1)
+      standalone, function(p) any(grepl(glob2rx(p), paths)), logical(1)
     ))
     res = if (grepl('[.]md$', x)) {
       if (!alone) {

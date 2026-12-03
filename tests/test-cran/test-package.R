@@ -502,9 +502,9 @@ if (has_rd && system.file('site', package = pkg) != '')
     file.copy(system.file('DESCRIPTION', package = pkg), d)
     write_utf8(c(
       'site:', '  full_manual: true',
-      '  exclude: [manual.Rmd, code.Rmd, news.Rmd, articles.Rmd, examples.Rmd]'
+      '  exclude: [index.Rmd, manual.Rmd, code.Rmd, news.Rmd, articles.Rmd, examples.Rmd]'
     ), file.path(s, '_litedown.yml'))
-    write_utf8('# Site', file.path(s, 'index.Rmd'))
+    write_utf8('# Site', file.path(s, 'index.md'))
     write_utf8(c(
       'book:', '  chapter_after: ""',  # the `book` field marks a project
       'output:', '  html:', '    options:', '      embed_resources: false'
@@ -536,10 +536,10 @@ if (has_rd && system.file('site', package = pkg) != '')
       'book:', '  chapter_after: "Source: `$input$`"'
     ), file.path(s, 'book/_litedown.yml'))
     # YAML makes the book a full HTML page
-    write_utf8(c('---', 'title: Book', '---', '', '# Book'), file.path(s, 'book/index.Rmd'))
+    write_utf8(c('---', 'title: Book', '---', '', '# Book'), file.path(s, 'book/index.md'))
     res = in_dir(d, pkg_site(structure(pkg, path = d), output = 'site'))
     (has_match(read_utf8(file.path(s, 'index.html')), I('[1] TRUE')))
-    (has_match(read_utf8(file.path(s, 'book/index.html')), I('<code>site/book/index.Rmd</code>')))
+    (has_match(read_utf8(file.path(s, 'book/index.html')), I('<code>site/book/index.md</code>')))
     (file_exists(file.path(d, res)))
     # the book links function calls via the index of the parent site
     (file_exists(file.path(s, 'function-index.json')))

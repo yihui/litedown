@@ -159,8 +159,10 @@ The `rebuild` option controls when a page should be rebuilt:
     `"outdated"` (which is equivalent to `0`), useful to avoid rebuilding pages
     for tiny modification-time differences.
 
-The `standalone` option takes a character vector of filename patterns (supporting
-wildcards like `*` and `?`). Files matching any pattern will be built with a
+The `standalone` option takes a character vector of patterns (supporting
+wildcards like `*` and `?`) matched against filenames and paths relative to the
+site root. For example, `slides/*` matches all files under `slides/`, including
+files in its subdirectories. Files matching any pattern will be built with a
 plain `fuse()` call without site-level CSS, JS, navigation, or footer being
 injected. This is useful for standalone pages such as slides that need their own
 self-contained styles and should not inherit the site layout.

@@ -86,10 +86,18 @@ assert('yml_config() reads and normalizes _litedown.yml', {
 
 # end-to-end: build the bundled site/book skeletons
 
-assert('fuse_site() renders every input file in a site skeleton to HTML', {
+assert('fuse_site() renders site pages and standalone files', {
   d = tempfile()
   on.exit(unlink(d, recursive = TRUE), add = TRUE)
   proj_skeleton(d, 'site')
+  file.rename(file.path(d, c('index.Rmd', 'about.Rmd')),
+              file.path(d, c('index.md', 'about.md')))
+  writeLines(c('site:', '  standalone: ["slides/*", "legacy*.md"]'),
+             file.path(d, '_litedown.yml'))
+  dir.create(file.path(d, 'slides', 'nested'), recursive = TRUE)
+  dir.create(file.path(d, 'other'))
+  for (f in c('slides/index.Rmd', 'slides/nested/page.md', 'other/legacy.md'))
+    writeLines('# Page', file.path(d, f))
   out = fuse_site(d)
   (all(file_exists(out)))
   (file_exists(file.path(d, 'index.html')))
@@ -97,6 +105,10 @@ assert('fuse_site() renders every input file in a site skeleton to HTML', {
   x = xfun::read_utf8(file.path(d, 'index.html'))
   (length(x) > 0L)
   (has_match(x, 'nav-highlight[.]min[.]js'))
+  (has_match(x, I('class="site-nav"')))
+  (has_match(read_utf8(file.path(d, 'slides/index.html')), !I('class="site-nav"')))
+  (has_match(read_utf8(file.path(d, 'slides/nested/page.html')), !I('class="site-nav"')))
+  (has_match(read_utf8(file.path(d, 'other/legacy.html')), !I('class="site-nav"')))
 })
 
 assert('nav_menu() lists all pages even if only one file is being rendered', {
@@ -400,7 +412,7 @@ assert('fuse_site() builds nested books and skips them when up to date', {
   writeLines('site:\n  rebuild: outdated', file.path(d, '_litedown.yml'))
   writeLines('book:\n  rebuild: x', file.path(d, 'book/_litedown.yml'))
   writeLines('# Home', file.path(d, 'index.md'))
-  writeLines(c('# Chapter', '', 'Hello book'), file.path(d, 'book/index.Rmd'))
+  writeLines(c('# Chapter', '', 'Hello book'), file.path(d, 'book/index.md'))
   fuse_site(d)
   f = file.path(d, 'book/index.html')
   (has_match(read_utf8(f), I('Hello book')))
@@ -411,7 +423,7 @@ assert('fuse_site() builds nested books and skips them when up to date', {
   Sys.sleep(1.1); fuse_site(d)
   (file.mtime(f) == t)
   # a newer chapter triggers a rebuild
-  Sys.sleep(1.1); writeLines(c('# Chapter', '', 'Hello again'), file.path(d, 'book/index.Rmd'))
+  Sys.sleep(1.1); writeLines(c('# Chapter', '', 'Hello again'), file.path(d, 'book/index.md'))
   fuse_site(d)
   (has_match(read_utf8(f), I('Hello again')))
 })
