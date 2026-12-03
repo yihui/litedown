@@ -185,8 +185,8 @@ layout elements so that pages look reasonable without any configuration:
 
 -   If `include_before` is not provided, a navigation menu is automatically
     generated from the top-level input files under the site root (plus any
-    one-level subdirectories that contain an `index.html`, such as
-    `playground/index.html` or the output of a `book/` project). The menu
+    one-level subdirectories that contain an `index.html` or `index.Rmd`, such
+    as `playground/index.html` or the output of a `book/` project). The menu
     titles are derived from the filenames (e.g., `about.Rmd` becomes "About",
     and `index.Rmd` becomes "Home"). You can customize the order and text of the
     menu items (@sec:site-nav).

@@ -167,17 +167,23 @@ assert('nav_menu() errors on unknown or conflicting `nav`/`nav_hide` items', {
   (has_error(nav_with(d, '  nav: [about]', '  nav_hide: [about]')))
 })
 
-assert('nav_menu() ignores doc/index.html (vignette index)', {
+assert('nav_menu() includes subdirectories with an index except doc', {
   d = tempfile()
   on.exit(unlink(d, recursive = TRUE), add = TRUE)
   proj_skeleton(d, 'site')
-  for (i in c('doc', 'sub')) {
+  for (i in c('doc', 'sub', 'slides', 'both', 'empty'))
     dir.create(file.path(d, i))
+  for (i in c('doc', 'sub', 'both'))
     writeLines('x', file.path(d, i, 'index.html'))
-  }
-  m = nav_menu(proj_info(file.path(d, 'about.Rmd')))
+  for (i in c('slides', 'both', 'doc'))
+    writeLines('# Index', file.path(d, i, 'index.Rmd'))
+  m = pages(nav_menu(proj_info(file.path(d, 'about.Rmd'))))
   (has_match(m, I('(/sub/)')))
+  (has_match(m, I('[Slides](/slides/)')))
+  (sum(grepl('(/both/)', m, fixed = TRUE)) %==% 1L)
+  (has_match(m, !I('/empty/')))
   (has_match(m, !I('/doc/')))
+  (has_match(nav_with(d, '  nav_hide: [slides]'), !I('/slides/')))
 })
 
 assert('fuse_book() renders a book skeleton into a single HTML file', {

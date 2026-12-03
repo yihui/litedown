@@ -258,10 +258,11 @@ nav_menu = function(info) {
   site = info$yaml[['site']]
   # list all pages, since `inputs` may be a single file when previewing
   b = basename(find_input(root, FALSE, site[['pattern']]))
-  # add subdirs that already have an index.html (same exclusion as find_input),
-  # except `doc/` whose index.html is the vignette index of an R package
+  # add subdirs with an index, except `doc/` (the R package vignette index)
   sub_dirs = list.dirs(root, recursive = FALSE)
-  sub_dirs = sub_dirs[file.exists(file.path(sub_dirs, 'index.html'))]
+  sub_dirs = unique(dirname(list.files(
+    sub_dirs, '^index[.](html|Rmd)$', full.names = TRUE
+  )))
   dnames = setdiff(basename(sub_dirs), 'doc')
   key = c(sans_ext(b), dnames)
   urls = c(
