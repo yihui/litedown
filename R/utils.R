@@ -61,16 +61,13 @@ locale_lang = function() {
 #' @return A character vector of the transformed text.
 #' @keywords internal
 smartypants = function(text) {
-  text = split_lines(text)
-  i = prose_index(text)
   r = '(?<!`)\\((c|r|tm)\\)|(\\d+/\\d+)(?!`)'
-  text[i] = match_replace(text[i], r, function(z) {
+  match_replace(text, r, function(z) {
     y = pants[z]
     i = is.na(y)
     y[i] = z[i]
     y
   })
-  text
 }
 
 # Represent some fractions with HTML entities

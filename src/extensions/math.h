@@ -6,6 +6,7 @@
 extern cmark_node_type CMARK_NODE_MATH_INLINE;
 extern cmark_node_type CMARK_NODE_MATH_DISPLAY;
 extern cmark_node_type CMARK_NODE_MATH_ENV;
+extern cmark_node_type CMARK_NODE_MATH_BLOCK;
 cmark_syntax_extension *create_math_extension(void);
 
 /* Whether the NUL-terminated string `s` is composed entirely of top-level LaTeX

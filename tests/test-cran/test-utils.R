@@ -16,8 +16,7 @@ assert('smartypants() transforms ASCII typographic markers', {
   (smartypants('(c)') %==% '&copy;')
   (smartypants('(r)') %==% '&reg;')
   (smartypants('(tm)') %==% '&trade;')
-  # no transformation in code blocks
-  (smartypants(c('text (c)', '```', '(c)', '```')) %==% c('text &copy;', '```', '(c)', '```'))
+  (smartypants(c('1/2\n(c)', 'plain')) %==% c('&frac12;\n&copy;', 'plain'))
 })
 
 assert('merge_list() merges named lists, later values override earlier ones', {

@@ -66,6 +66,39 @@ assert('mark() protects math bodies from Markdown interpretation (yihui/litedown
   (mark2('$f[x]$', 'html') %==% '<p>\\(f[x]\\)</p>')
 })
 
+assert('display math blocks preserve Markdown-like lines and indentation', {
+  math = c('$$', 'x', '- y', '+ z', '* w', '    + q', '', '    r', '$$')
+  body = paste(math, collapse = '\n')
+  (mark2(math, 'html') %==% paste0('<p>', body, '</p>'))
+  (mark2(math, 'latex') %==% body)
+  (mark2(c('$$x', '- y$$', '', 'After.'), 'html') %==%
+     '<p>$$x\n- y$$</p>\n<p>After.</p>')
+  (mark2(c('$$x$$ followed by text', '', 'After.'), 'html') %==%
+     '<p>$$x$$ followed by text</p>\n<p>After.</p>')
+  (mark2(c('$$', '@fig:test', '::: foo', '$$'), 'html') %==%
+     '<p>$$\n@fig:test\n::: foo\n$$</p>')
+  (mark2(c('$$', '1/2', '$$'), 'html', options = '+smartypants') %==%
+     '<p>$$\n1/2\n$$</p>')
+  x = c('1/2', '', '$$', '1/2', '$$', '', '```', '1/2', '```')
+  out = mark2(x, 'html', options = '+smartypants')
+  (has_match(out, I(mark2('1/2', 'html', options = '+smartypants'))))
+  (has_match(out, I('<p>$$\n1/2\n$$</p>')))
+  (has_match(out, I('<pre><code>1/2\n</code></pre>')))
+  (mark2(c('Before', '$$', 'a & b < c', '$$', 'After'), 'html') %==%
+     '<p>Before</p>\n<p>$$\na &amp; b &lt; c\n$$</p>\n<p>After</p>')
+  (mark2(c('Before', '$$', 'x', '$$', 'After'), 'latex') %==%
+     'Before\n\n$$\nx\n$$\n\nAfter')
+  (mark2(c('$$', 'x', '', '- y'), 'html') %==%
+     '<p>$$\nx\n\n- y\n</p>')
+  (has_match(mark2(c('> $$', '> x', '> - y', '> $$'), 'html'),
+             I('<p>$$\nx\n- y\n$$</p>')))
+  (has_match(mark2(c('- item', '', '  $$', '  x', '  - y', '  $$'), 'html'),
+             I('<p>$$\nx\n- y\n$$</p>')))
+  (has_match(mark2(c('```', '$$', '- y', '$$', '```'), 'html'),
+             I('<pre><code>$$\n- y\n$$\n</code></pre>')))
+  (has_match(mark2(math, 'html', options = '-latex_math'), I('<ul>')))
+})
+
 assert('mark() renders LaTeX environments verbatim via the C extension', {
   env = c('\\begin{align}', 'a_1 & = b\\\\', 'c & = d', '\\end{align}')
   # HTML: wrapped in <p>, backslashes preserved (incl. \\), only &<> escaped
@@ -98,6 +131,7 @@ assert('mark() loads a math library only when math is actually rendered', {
   # real math -> load
   (has_katex('a $x$ b'))
   (has_katex(c('d:', '', '$$x + y$$')))
+  (has_katex(c('$$', 'x', '- y', '    + z', '$$')))
   (has_katex(c('\\begin{align}', 'a &= b', '\\end{align}')))
   # A literal <pre> in raw HTML must not hide math before a code block.
   (has_katex(c(

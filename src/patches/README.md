@@ -92,6 +92,8 @@ Current patches (see `apply.sh`):
 - `tasklist-no-disable.diff` — litedown: render task list checkboxes without the
   `disabled=""` attribute so they are interactive. litedown-specific (GitHub
   renders task lists as disabled), not intended for upstream.
+- `math-verbatim-block.diff` — allow extensions to mark a block as a verbatim
+  leaf, so display math can preserve lines that look like Markdown blocks.
 - `buffer-nul-guard.diff` — litedown: make the bound of the NUL store in
   `cmark_strbuf_set()` explicit, avoiding a GCC 15 `-Wstringop-overflow` false
   positive under `-O2 -flto` (seen on Alpine). **Not** applied by `apply.sh`

@@ -34,6 +34,8 @@
 
 - Mermaid and Pele chunks now support `echo = TRUE` without making the echoed source render as a second diagram.
 
+- Multiline [display math](https://pkg.yihui.org/litedown/book/#sec:math) can use `$$` on separate lines and contain indented lines or lines starting with list markers.
+
 - In the `litedown::roam()` preview of a [book](https://pkg.yihui.org/litedown/book/#sec:live-preview), the `Run` button of `index.Rmd` in the file listing now previews `index.Rmd` alone, and a new "run to end" button next to it (as well as the Run button in the top toolbar) previews the whole book.
 
 - `fuse_site()` and `fuse_book()` source the project root's `.Rprofile` before rendering each R Markdown file.

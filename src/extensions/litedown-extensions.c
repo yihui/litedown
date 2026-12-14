@@ -67,6 +67,17 @@ int litedown_attach_extension(cmark_parser *parser, const char *name) {
     if (!ext)
       return 0;
     cmark_parser_attach_syntax_extension(parser, ext);
+    /* A table's block opener can return the unchanged paragraph, preventing
+     * later extensions from seeing it. Let math check its opener first. */
+    if (strcmp(name, "math") == 0 && parser->syntax_extensions->next) {
+      cmark_llist *prev = parser->syntax_extensions;
+      while (prev->next->next)
+        prev = prev->next;
+      cmark_llist *last = prev->next;
+      prev->next = NULL;
+      last->next = parser->syntax_extensions;
+      parser->syntax_extensions = last;
+    }
     return 1;
   }
 }

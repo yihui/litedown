@@ -6,15 +6,15 @@
  * hide math from the renderer (see yihui/litedown#33): math is now a real node
  * in the parse tree instead of a placeholder string.
  *
- * The matching rules mirror xfun::protect_math()/escape_math() so that output
- * is unchanged from the old R implementation:
+ * The inline matching rules mirror xfun::protect_math()/escape_math():
  *   inline  `$x$`   : opening `$` preceded by start-of-text, whitespace or '(',
  *                     and not followed by a space or backtick; closing `$` not
  *                     preceded by a space or backtick, and not followed by
  *                     another `$` or a digit.
  *   display `$$x$$` : opening `$$` preceded as above and not followed by a
  *                     space; closing `$$` not preceded by a space.
- * In both cases the body may not contain a literal `$`.
+ * In both cases the body may not contain a literal `$`. A multiline display
+ * beginning at a line start is instead parsed as a verbatim block.
  *
  * This is a litedown-only file; it is not part of upstream cmark-gfm and is not
  * touched by src/patches/sync.sh.
@@ -29,6 +29,49 @@
 cmark_node_type CMARK_NODE_MATH_INLINE;
 cmark_node_type CMARK_NODE_MATH_DISPLAY;
 cmark_node_type CMARK_NODE_MATH_ENV;
+cmark_node_type CMARK_NODE_MATH_BLOCK;
+static cmark_node_internal_flags MATH_BLOCK_CLOSED;
+
+/* Find a closing delimiter at the end of a line, allowing trailing spaces. */
+static int closing_dollars(const unsigned char *input, int start, int len) {
+  int end = len;
+  while (end > start && (input[end - 1] == '\n' || input[end - 1] == '\r' ||
+                         input[end - 1] == ' ' || input[end - 1] == '\t'))
+    end--;
+  return end - start >= 2 && input[end - 2] == '$' && input[end - 1] == '$'
+    ? end - 2 : -1;
+}
+
+static cmark_node *open_math_block(cmark_syntax_extension *self, int indented,
+                                   cmark_parser *parser, cmark_node *parent,
+                                   unsigned char *input, int len) {
+  int start = cmark_parser_get_first_nonspace(parser);
+  int i;
+  cmark_node *node;
+  if (indented || start + 2 > len || input[start] != '$' ||
+      input[start + 1] != '$')
+    return NULL;
+  for (i = start + 2; i + 1 < len; i++)
+    if (input[i] == '$' && input[i + 1] == '$')
+      return NULL;
+  node = cmark_parser_add_child(parser, parent, CMARK_NODE_MATH_BLOCK, start + 1);
+  cmark_node_set_syntax_extension(node, self);
+  node->flags |= CMARK_NODE__VERBATIM;
+  cmark_parser_advance_offset(parser, (char *)input,
+                              start - cmark_parser_get_offset(parser), false);
+  return node;
+}
+
+static int match_math_block(cmark_syntax_extension *self, cmark_parser *parser,
+                            unsigned char *input, int len,
+                            cmark_node *node) {
+  (void)self;
+  if (node->flags & MATH_BLOCK_CLOSED)
+    return 0;
+  if (closing_dollars(input, cmark_parser_get_offset(parser), len) >= 0)
+    node->flags |= MATH_BLOCK_CLOSED;
+  return 1;
+}
 
 /* A `$` may open math only at the start of the text run or right after a space
  * or '(' (matching xfun's (?<=^|[\s(]) lookbehind). */
@@ -149,6 +192,8 @@ static const char *get_type_string(cmark_syntax_extension *extension,
     return "math_display";
   if (node->type == CMARK_NODE_MATH_ENV)
     return "math_env";
+  if (node->type == CMARK_NODE_MATH_BLOCK)
+    return "math_block";
   return "<unknown>";
 }
 
@@ -172,7 +217,13 @@ static void html_render(cmark_syntax_extension *extension,
   const char *body = (const char *)node->as.literal.data;
   if (ev_type != CMARK_EVENT_ENTER)
     return;
-  if (node->type == CMARK_NODE_MATH_ENV) {
+  if (node->type == CMARK_NODE_MATH_BLOCK) {
+    cmark_html_render_cr(renderer->html);
+    cmark_strbuf_puts(renderer->html, "<p>$$");
+    escape_math_html(renderer->html, body ? body : "");
+    cmark_strbuf_puts(renderer->html, (node->flags & MATH_BLOCK_CLOSED) ?
+                      "$$</p>\n" : "</p>\n");
+  } else if (node->type == CMARK_NODE_MATH_ENV) {
     /* environments render inside their own <p>, verbatim (matching the old R
      * path, which wrapped a raw ```{=tex} math block in <p>...</p>) */
     cmark_html_render_cr(renderer->html);
@@ -196,7 +247,13 @@ static void latex_render(cmark_syntax_extension *extension,
   const char *body = (const char *)node->as.literal.data;
   if (ev_type != CMARK_EVENT_ENTER)
     return;
-  if (node->type == CMARK_NODE_MATH_ENV) {
+  if (node->type == CMARK_NODE_MATH_BLOCK) {
+    renderer->out(renderer, node, "$$", false, LITERAL);
+    renderer->out(renderer, node, body ? body : "", false, LITERAL);
+    if (node->flags & MATH_BLOCK_CLOSED)
+      renderer->out(renderer, node, "$$", false, LITERAL);
+    renderer->blankline(renderer);
+  } else if (node->type == CMARK_NODE_MATH_ENV) {
     /* raw LaTeX environment: emit verbatim, then a blank line like a paragraph */
     renderer->out(renderer, node, body ? body : "", false, LITERAL);
     renderer->blankline(renderer);
@@ -218,6 +275,14 @@ static void plaintext_render(cmark_syntax_extension *extension,
   const char *d = node->type == CMARK_NODE_MATH_DISPLAY ? "$$" : "$";
   if (ev_type != CMARK_EVENT_ENTER)
     return;
+  if (node->type == CMARK_NODE_MATH_BLOCK) {
+    renderer->out(renderer, node, "$$", false, LITERAL);
+    renderer->out(renderer, node, body ? body : "", false, LITERAL);
+    if (node->flags & MATH_BLOCK_CLOSED)
+      renderer->out(renderer, node, "$$", false, LITERAL);
+    renderer->blankline(renderer);
+    return;
+  }
   if (node->type == CMARK_NODE_MATH_ENV) {
     renderer->out(renderer, node, body ? body : "", false, LITERAL);
     renderer->blankline(renderer);
@@ -296,7 +361,22 @@ static cmark_node *postprocess(cmark_syntax_extension *self, cmark_parser *parse
 
   while ((ev = cmark_iter_next(iter)) != CMARK_EVENT_DONE) {
     cmark_node *node = cmark_iter_get_node(iter);
-    if (ev != CMARK_EVENT_ENTER || node->type != CMARK_NODE_PARAGRAPH)
+    if (ev != CMARK_EVENT_ENTER)
+      continue;
+    if (node->type == CMARK_NODE_MATH_BLOCK) {
+      const unsigned char *raw = node->content.ptr;
+      int len = node->content.size;
+      int end = (node->flags & MATH_BLOCK_CLOSED) ?
+        closing_dollars(raw, 2, len) : len;
+      int body_len = end - 2;
+      unsigned char *body = (unsigned char *)parser->mem->calloc(body_len + 1, 1);
+      memcpy(body, raw + 2, body_len);
+      node->as.literal.data = body;
+      node->as.literal.len = body_len;
+      node->as.literal.alloc = 1;
+      continue;
+    }
+    if (node->type != CMARK_NODE_PARAGRAPH)
       continue;
     {
       const char *raw = (const char *)node->content.ptr;
@@ -352,7 +432,11 @@ cmark_syntax_extension *create_math_extension(void) {
   CMARK_NODE_MATH_INLINE = cmark_syntax_extension_add_node(1);
   CMARK_NODE_MATH_DISPLAY = cmark_syntax_extension_add_node(1);
   CMARK_NODE_MATH_ENV = cmark_syntax_extension_add_node(0);
+  CMARK_NODE_MATH_BLOCK = cmark_syntax_extension_add_node(0);
+  cmark_register_node_flag(&MATH_BLOCK_CLOSED);
 
+  cmark_syntax_extension_set_open_block_func(ext, open_math_block);
+  cmark_syntax_extension_set_match_block_func(ext, match_math_block);
   cmark_syntax_extension_set_match_inline_func(ext, match);
   cmark_syntax_extension_set_postprocess_func(ext, postprocess);
 

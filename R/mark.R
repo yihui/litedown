@@ -139,7 +139,8 @@ mark = function(input, output = NULL, text = NULL, options = NULL, meta = list()
     I(res)
   }
 
-  if (isTRUE(options[['smartypants']])) text = smartypants(text)
+  p = prose_index(text, 'math' %in% options$extensions)  # indices of prose
+  if (isTRUE(options[['smartypants']])) text[p] = smartypants(text[p])
 
   # test if a feature needs to be enabled
   test_feature = function(name, pattern) {
@@ -150,7 +151,6 @@ mark = function(input, output = NULL, text = NULL, options = NULL, meta = list()
   # Whether any LaTeX math is present, to decide whether to load KaTeX/MathJax.
   has_math = FALSE
 
-  p = prose_index(text)  # indices of prose
   # add line breaks before/after fenced Div's to wrap ::: tokens into separate
   # paragraphs or code blocks
   text[p] = sub('^([ >]*:::+ )([^ {]+)$', '\\1{.\\2}', text[p]) # ::: foo -> ::: {.foo}
