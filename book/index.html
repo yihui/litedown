@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-<meta name="generator" content="litedown 1.0.29">
+<meta name="generator" content="litedown 1.0.30">
 <title>litedown: R Markdown Reimagined</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/default.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/article.min.css">
@@ -23,7 +23,7 @@
 <header class="frontmatter">
 <div class="title"><h1>litedown: R Markdown Reimagined</h1></div>
 <div class="author"><h2>Yihui Xie</h2></div>
-<div class="date"><h3>2026-12-03</h3></div>
+<div class="date"><h3>2026-12-14</h3></div>
 </header>
 <main>
 <div class="">
@@ -3717,10 +3717,10 @@ for HTML output (see the next section).</p>
 x &amp;\text{if } x \geq 0 \\
 -x &amp;\text{if } x &lt; 0
 \end{cases}$$</p>
-<p>For expressions in pairs of single or double dollar signs to be recognized as
-LaTeX math, there must be no spaces after the opening dollar sign, or before the
-closing dollar sign. The math expression should either start from the very
-beginning of a line, or have a space or <code>(</code> before the opening dollar sign.</p>
+<p>For inline expressions in pairs of single or double dollar signs, there must be
+no spaces after the opening dollar sign, or before the closing dollar sign. The
+math expression should either start from the very beginning of a line, or have a
+space or <code>(</code> before the opening dollar sign.</p>
 <ul>
 <li>
 <p>For a pair of single dollar signs, they must be on the same line in the
@@ -3729,9 +3729,10 @@ avoid detecting math mistakenly from text like “a $5 bill and a $10
 bill”). The inner math expression should not be wrapped in backticks.</p>
 </li>
 <li>
-<p>For <code>$$ $$</code> expressions, they can span over multiple lines, in which case
-the closing <code>$$</code> must have at least one non-space character before it, and
-no spaces after it.</p>
+<p>A multiline display expression can start with <code>$$</code> at the beginning of a
+line and end with <code>$$</code> at the end of a later line. The delimiters may be on
+lines of their own. Its contents are preserved. Like a fenced code block, an
+unclosed display continues to the end of its container.</p>
 </li>
 </ul>
 <p>Valid examples:</p>
@@ -3745,6 +3746,10 @@ $$x + y$$
 text $$x + y$$ text
 $$x +
   y$$
+$$
+  x
+  - y
+$$
 </code></pre>
 <p>Invalid examples:</p>
 <pre><code class="language-md">$ x + y$  &lt;- space after the opening `$`
@@ -3753,11 +3758,6 @@ text $x + y$10 text  &lt;- number after closing `$`
 $x +
 y$  &lt;- multi-line `$ $` expressions
 $`x + y`$  &lt;- expression wrapped in backticks
-
-$$x +
-  y
-$$
-^- lack of non-space character before closing `$$`
 </code></pre>
 <p>LaTeX math environments are also supported, e.g., below are an <code>align</code>
 environment and an <code>equation</code> environment:</p>
@@ -8357,11 +8357,11 @@ R package version 2.4.1, <a href="https://geobosh.github.io/rbibutils/">https://
 </p>
 <p id="ref-R-litedown">Xie Y (2026).
 <em>litedown: A Lightweight Version of R Markdown</em>.
-R package version 1.0.29, <a href="https://github.com/yihui/litedown">https://github.com/yihui/litedown</a>. 
+R package version 1.0.30, <a href="https://github.com/yihui/litedown">https://github.com/yihui/litedown</a>. 
 </p>
 <p id="ref-R-xfun">Xie Y (2026).
 <em>xfun: Supporting Functions for Packages Maintained by Yihui Xie</em>.
-R package version 0.63.2, <a href="https://github.com/yihui/xfun">https://github.com/yihui/xfun</a>. 
+R package version 0.63.4, <a href="https://github.com/yihui/xfun">https://github.com/yihui/xfun</a>. 
 </p>
 </div>
 </div>
