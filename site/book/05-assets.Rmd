@@ -1200,16 +1200,17 @@ spacing set by the variables.
 .pd-margins {
   display: grid;
   grid-template-columns: auto 1fr auto;
+  background: color-mix(in srgb, orange 35%, transparent);
   > div { padding: .3em; }
   .pd-mt, .pd-mb { grid-column: 1 / -1; }
   .pd-ml, .pd-mr { writing-mode: vertical-rl; }
   .pd-ml { transform: rotate(180deg); }
 }
-.pd-margins > div:not(.pd-inner), .pd-gap {
-  background: color-mix(in srgb, orange 35%, transparent);
-}
 .pd-gap { padding: .3em; }
-.pd-inner { padding: 0 !important; background: Canvas; }
+.pd-inner {
+  padding: 0 !important;
+  :is(.tab-link, .tab-pane) { background: #fff; }
+}
 .pd-box { padding: .5em; min-height: 3em; text-align: center; }
 .pd-body { min-height: 8em; }
 ```
@@ -1462,7 +1463,7 @@ is its children, stacked like the real DOM tree:
     border-color: color-mix(in srgb, orange 60%, transparent);
   }
   > .tabset > .tab-pane { background: none; }
-  .tab-link.active { background: Canvas; }
+  .tab-link.active { background: #fff; }
   .tab-link { border-color: color-mix(in srgb, orange 60%, transparent); }
   pre { margin: .3em 0 0; }
   pre, code { background: none !important; }
