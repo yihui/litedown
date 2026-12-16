@@ -338,6 +338,7 @@ assets = t(data.frame(
   article = c('side notes, floats, and full-width elements for articles', '@article', '@sidenotes'),
   book = c('cover and chapter pages for books', '@book', NA),
   callout = c('frames with legends', '@callout', '@callout'),
+  'color-scheme' = c('switch between system, light, dark, and pure black color modes', '@color-scheme', '@color-scheme'),
   'center-img' = c('center images in paragraphs', NA, '@center-img'),
   'chapter-toc' = c('add TOC to each chapter', NA, '@chapter-toc'),
   'copy-button' = c('copy buttons', '@copy-button', '@copy-button'),

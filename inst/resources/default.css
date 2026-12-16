@@ -3,6 +3,10 @@
   --muted-bg: #f8f8f8;
   --border-color: #eee;
   --rule-color: #666;
+  --invert-filter: none;
+  --revert-filter: none;
+  --dark-invert-filter: invert(1) hue-rotate(180deg) contrast(.9);
+  --dark-revert-filter: contrast(1.1111) hue-rotate(180deg) invert(1);
 }
 body {
   font-family: sans-serif;
@@ -23,7 +27,7 @@ pre {
   white-space: pre-wrap; word-break: break-word;
   code { display: block; padding: 1em; overflow-x: auto; }
 }
-:not(pre, th) > code, code[class], div > .caption { background: var(--muted-bg); }
+:not(pre, th, .toc-text) > code, code[class], div > .caption { background: var(--muted-bg); }
 pre > code:is(:not([class]), .language-plain, .language-none, .plain), .box, .figure, .table { background: inherit; border: 1px solid var(--border-color); }
 pre > code {
   &.message { border-color: #9eeaf9; }
@@ -100,15 +104,19 @@ iframe { border: none; width: 100%; min-height: 25em; }
   opacity: 0.6;
 }
 @media (prefers-color-scheme: dark) {
-  :is(html, img, video, iframe) {
-    &:not(.no-invert, .no-invert *), .no-invert:not(&) { filter: var(--invert-filter, invert(1)); }
+  :root {
+     --invert-filter: var(--dark-invert-filter);
+     --revert-filter: var(--dark-revert-filter);
   }
-  body { background: #ededed; }
+}
+@media screen {
+  html { filter: var(--invert-filter); }
+  img, video, iframe, .no-invert { filter: var(--revert-filter); }
 }
 @media print {
   body { max-width: 100%; }
   tr, img { break-inside: avoid; }
 }
-@media only screen and (min-width: 62em) {
+@media screen and (min-width: 62em) {
   body:not(.pagesjs) pre:has(.line-numbers):not(:hover) { white-space: pre; }
 }

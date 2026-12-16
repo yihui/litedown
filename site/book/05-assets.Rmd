@@ -634,6 +634,23 @@ js: ["@heading-anchor"]
 The anchors in this book are added exactly this way; hover over any heading and
 you will see the anchor symbol appear next to it.
 
+## Color scheme {#sec:color-scheme}
+
+The default CSS follows your operating system's color-scheme preference. To let
+readers switch between color modes themselves, add the `color-scheme` CSS and JS
+assets:
+
+``` yaml
+css: ["@default", "@color-scheme"]
+js: ["@color-scheme"]
+```
+
+The button cycles through automatic, dark, pure black, and light modes.
+Automatic mode follows the operating system preference, and the selected mode
+is saved in the browser for the next visit. The button appears in the page
+tools when available, or in the upper-right corner otherwise. The default CSS
+is required because the color-scheme stylesheet builds on its color filters.
+
 ## HTML articles {#sec:article}
 
 You can style an HTML page in an article format via the following CSS and JS:
