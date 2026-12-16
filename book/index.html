@@ -3,27 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-<meta name="generator" content="litedown 1.0.30">
+<meta name="generator" content="litedown 1.0.31">
 <title>litedown: R Markdown Reimagined</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/default.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/article.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/copy-button.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/heading-anchor.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/pages.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/book.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/book-litedown.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/key-buttons.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/callout.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/tabsets.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.17.0/css/default.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.17.0/css/article.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.17.0/css/copy-button.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.17.0/css/heading-anchor.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.17.0/css/pages.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.17.0/css/book.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.17.0/css/book-litedown.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.17.0/css/key-buttons.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.17.0/css/callout.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.17.0/css/tabsets.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/css/prism-xcode.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.17.0/css/prism-xcode.min.css">
 <meta name="function-index" content="../function-index.json">
 </head>
 <body>
 <header class="frontmatter">
 <div class="title"><h1>litedown: R Markdown Reimagined</h1></div>
 <div class="author"><h2>Yihui Xie</h2></div>
-<div class="date"><h3>2026-12-14</h3></div>
+<div class="date"><h3>2026-12-16</h3></div>
 </header>
 <main>
 <div class="">
@@ -258,54 +258,55 @@
 </ul>
 </li>
 <li><a href="#sec:heading-anchor"><span class="section-number">5.8</span> Add anchor links to headings</a></li>
-<li><a href="#sec:article"><span class="section-number">5.9</span> HTML articles</a>
+<li><a href="#sec:color-scheme"><span class="section-number">5.9</span> Color scheme</a></li>
+<li><a href="#sec:article"><span class="section-number">5.10</span> HTML articles</a>
 <ul>
-<li><a href="#sec:the-overall-style"><span class="section-number">5.9.1</span> The overall style</a></li>
-<li><a href="#sec:side-elements"><span class="section-number">5.9.2</span> Side elements</a>
+<li><a href="#sec:the-overall-style"><span class="section-number">5.10.1</span> The overall style</a></li>
+<li><a href="#sec:side-elements"><span class="section-number">5.10.2</span> Side elements</a>
 <ul>
-<li><a href="#sec:the-toc"><span class="section-number">5.9.2.1</span> The TOC</a></li>
-<li><a href="#sec:footnotes-on-the-side"><span class="section-number">5.9.2.2</span> Footnotes on the side</a></li>
-<li><a href="#sec:arbitrary-sidenotes"><span class="section-number">5.9.2.3</span> Arbitrary sidenotes</a></li>
+<li><a href="#sec:the-toc"><span class="section-number">5.10.2.1</span> The TOC</a></li>
+<li><a href="#sec:footnotes-on-the-side"><span class="section-number">5.10.2.2</span> Footnotes on the side</a></li>
+<li><a href="#sec:arbitrary-sidenotes"><span class="section-number">5.10.2.3</span> Arbitrary sidenotes</a></li>
 </ul>
 </li>
-<li><a href="#sec:body-elements"><span class="section-number">5.9.3</span> Body elements</a>
+<li><a href="#sec:body-elements"><span class="section-number">5.10.3</span> Body elements</a>
 <ul>
-<li><a href="#sec:full-width-elements"><span class="section-number">5.9.3.1</span> Full-width elements</a></li>
-<li><a href="#sec:left-right-quotes"><span class="section-number">5.9.3.2</span> Left/right quotes</a></li>
-<li><a href="#sec:margin-embedding"><span class="section-number">5.9.3.3</span> Margin embedding</a></li>
+<li><a href="#sec:full-width-elements"><span class="section-number">5.10.3.1</span> Full-width elements</a></li>
+<li><a href="#sec:left-right-quotes"><span class="section-number">5.10.3.2</span> Left/right quotes</a></li>
+<li><a href="#sec:margin-embedding"><span class="section-number">5.10.3.3</span> Margin embedding</a></li>
 </ul>
 </li>
 </ul>
 </li>
-<li><a href="#sec:book"><span class="section-number">5.10</span> HTML books</a></li>
-<li><a href="#sec:chapter-toc"><span class="section-number">5.11</span> Chapter TOC</a></li>
-<li><a href="#sec:toc-highlight"><span class="section-number">5.12</span> Highlight TOC items</a></li>
-<li><a href="#sec:nav-highlight"><span class="section-number">5.13</span> Highlight the current page in navigation</a></li>
-<li><a href="#sec:pages"><span class="section-number">5.14</span> Paged HTML</a>
+<li><a href="#sec:book"><span class="section-number">5.11</span> HTML books</a></li>
+<li><a href="#sec:chapter-toc"><span class="section-number">5.12</span> Chapter TOC</a></li>
+<li><a href="#sec:toc-highlight"><span class="section-number">5.13</span> Highlight TOC items</a></li>
+<li><a href="#sec:nav-highlight"><span class="section-number">5.14</span> Highlight the current page in navigation</a></li>
+<li><a href="#sec:pages"><span class="section-number">5.15</span> Paged HTML</a>
 <ul>
-<li><a href="#sec:trigger-pagination"><span class="section-number">5.14.1</span> Trigger pagination</a></li>
-<li><a href="#sec:pages-events"><span class="section-number">5.14.2</span> Run code before and after pagination</a></li>
-<li><a href="#sec:how-elements-are-put-on-pages"><span class="section-number">5.14.3</span> How elements are put on pages</a></li>
-<li><a href="#sec:pages-floats"><span class="section-number">5.14.4</span> Floats</a></li>
-<li><a href="#sec:pages-wide"><span class="section-number">5.14.5</span> Wide pages</a></li>
-<li><a href="#sec:pages-styles"><span class="section-number">5.14.6</span> Page layout and styles</a></li>
-<li><a href="#sec:pages-other"><span class="section-number">5.14.7</span> Paginate other HTML pages</a></li>
-<li><a href="#sec:pages-tools"><span class="section-number">5.14.8</span> Toolbar buttons</a></li>
-<li><a href="#sec:pages-troubleshooting"><span class="section-number">5.14.9</span> Troubleshooting</a></li>
+<li><a href="#sec:trigger-pagination"><span class="section-number">5.15.1</span> Trigger pagination</a></li>
+<li><a href="#sec:pages-events"><span class="section-number">5.15.2</span> Run code before and after pagination</a></li>
+<li><a href="#sec:how-elements-are-put-on-pages"><span class="section-number">5.15.3</span> How elements are put on pages</a></li>
+<li><a href="#sec:pages-floats"><span class="section-number">5.15.4</span> Floats</a></li>
+<li><a href="#sec:pages-wide"><span class="section-number">5.15.5</span> Wide pages</a></li>
+<li><a href="#sec:pages-styles"><span class="section-number">5.15.6</span> Page layout and styles</a></li>
+<li><a href="#sec:pages-other"><span class="section-number">5.15.7</span> Paginate other HTML pages</a></li>
+<li><a href="#sec:pages-tools"><span class="section-number">5.15.8</span> Toolbar buttons</a></li>
+<li><a href="#sec:pages-troubleshooting"><span class="section-number">5.15.9</span> Troubleshooting</a></li>
 </ul>
 </li>
-<li><a href="#sec:snap"><span class="section-number">5.15</span> HTML slides</a>
+<li><a href="#sec:snap"><span class="section-number">5.16</span> HTML slides</a>
 <ul>
-<li><a href="#sec:creating-slides"><span class="section-number">5.15.1</span> Creating slides</a></li>
-<li><a href="#sec:navigating-and-presenting"><span class="section-number">5.15.2</span> Navigating and presenting</a></li>
-<li><a href="#sec:styling-slides"><span class="section-number">5.15.3</span> Styling slides</a></li>
-<li><a href="#sec:printing-and-themes"><span class="section-number">5.15.4</span> Printing and themes</a></li>
+<li><a href="#sec:creating-slides"><span class="section-number">5.16.1</span> Creating slides</a></li>
+<li><a href="#sec:navigating-and-presenting"><span class="section-number">5.16.2</span> Navigating and presenting</a></li>
+<li><a href="#sec:styling-slides"><span class="section-number">5.16.3</span> Styling slides</a></li>
+<li><a href="#sec:printing-and-themes"><span class="section-number">5.16.4</span> Printing and themes</a></li>
 </ul>
 </li>
-<li><a href="#sec:right-quote"><span class="section-number">5.16</span> Right-align a quote footer</a></li>
-<li><a href="#sec:center-img"><span class="section-number">5.17</span> Center images</a></li>
-<li><a href="#sec:external-link"><span class="section-number">5.18</span> Open external links in new windows</a></li>
-<li><a href="#sec:key-buttons"><span class="section-number">5.19</span> Style keyboard shortcuts</a></li>
+<li><a href="#sec:right-quote"><span class="section-number">5.17</span> Right-align a quote footer</a></li>
+<li><a href="#sec:center-img"><span class="section-number">5.18</span> Center images</a></li>
+<li><a href="#sec:external-link"><span class="section-number">5.19</span> Open external links in new windows</a></li>
+<li><a href="#sec:key-buttons"><span class="section-number">5.20</span> Style keyboard shortcuts</a></li>
 </ul>
 </li>
 <li><a href="#chp:widgets"><span class="section-number main-number">6</span> HTML Widgets</a>
@@ -875,18 +876,10 @@ And ride mankind.</p>
 </div>
 <p>To get started:</p>
 <ol>
-<li>
-<p>Install the package with <code>install.packages(&quot;litedown&quot;)</code>.</p>
-</li>
-<li>
-<p>Run <code>litedown::roam()</code> to open the preview in your browser.</p>
-</li>
-<li>
-<p>Open a file in the browser, or create a new one with the <span class="larger">+</span> button.</p>
-</li>
-<li>
-<p>Click the <code>Run</code> button (<span class="larger">►</span>) to preview it in memory, or the <code>Render</code> button (<span class="larger">↯</span>) to write the output file.</p>
-</li>
+<li>Install the package with <code>install.packages(&quot;litedown&quot;)</code>.</li>
+<li>Run <code>litedown::roam()</code> to open the preview in your browser.</li>
+<li>Open a file in the browser, or create a new one with the <span class="larger">+</span> button.</li>
+<li>Click the <code>Run</code> button (<span class="larger">►</span>) to preview it in memory, or the <code>Render</code> button (<span class="larger">↯</span>) to write the output file.</li>
 </ol>
 <p>R Markdown documents need to be compiled to Markdown before being rendered to a
 target output format such as HTML and LaTeX.</p>
@@ -5056,14 +5049,14 @@ A reference of CSS/JS assets in the <code>lite.js</code> repository.</p>
 <td>side notes, floats, and full-width elements for articles</td>
 <td><code>@article</code></td>
 <td><code>@sidenotes</code></td>
-<td><a class="cross-ref-sec" href="#sec:article">5.9</a></td>
+<td><a class="cross-ref-sec" href="#sec:article">5.10</a></td>
 </tr>
 <tr>
 <td>book</td>
 <td>cover and chapter pages for books</td>
 <td><code>@book</code></td>
 <td></td>
-<td><a class="cross-ref-sec" href="#sec:book">5.10</a></td>
+<td><a class="cross-ref-sec" href="#sec:book">5.11</a></td>
 </tr>
 <tr>
 <td>callout</td>
@@ -5073,18 +5066,25 @@ A reference of CSS/JS assets in the <code>lite.js</code> repository.</p>
 <td><a class="cross-ref-sec" href="#sec:callout">5.7</a></td>
 </tr>
 <tr>
+<td>color-scheme</td>
+<td>switch between system, light, dark, and pure black color modes</td>
+<td><code>@color-scheme</code></td>
+<td><code>@color-scheme</code></td>
+<td><a class="cross-ref-sec" href="#sec:color-scheme">5.9</a></td>
+</tr>
+<tr>
 <td>center-img</td>
 <td>center images in paragraphs</td>
 <td></td>
 <td><code>@center-img</code></td>
-<td><a class="cross-ref-sec" href="#sec:center-img">5.17</a></td>
+<td><a class="cross-ref-sec" href="#sec:center-img">5.18</a></td>
 </tr>
 <tr>
 <td>chapter-toc</td>
 <td>add TOC to each chapter</td>
 <td></td>
 <td><code>@chapter-toc</code></td>
-<td><a class="cross-ref-sec" href="#sec:chapter-toc">5.11</a></td>
+<td><a class="cross-ref-sec" href="#sec:chapter-toc">5.12</a></td>
 </tr>
 <tr>
 <td>copy-button</td>
@@ -5098,7 +5098,7 @@ A reference of CSS/JS assets in the <code>lite.js</code> repository.</p>
 <td>open external links in new windows</td>
 <td></td>
 <td><code>@external-link</code></td>
-<td><a class="cross-ref-sec" href="#sec:external-link">5.18</a></td>
+<td><a class="cross-ref-sec" href="#sec:external-link">5.19</a></td>
 </tr>
 <tr>
 <td>fold-details</td>
@@ -5119,42 +5119,42 @@ A reference of CSS/JS assets in the <code>lite.js</code> repository.</p>
 <td>style keyboard shortcuts</td>
 <td><code>@key-buttons</code></td>
 <td><code>@key-buttons</code></td>
-<td><a class="cross-ref-sec" href="#sec:key-buttons">5.19</a></td>
+<td><a class="cross-ref-sec" href="#sec:key-buttons">5.20</a></td>
 </tr>
 <tr>
 <td>nav-highlight</td>
 <td>highlight the current page in the site navigation</td>
 <td><code>@site</code></td>
 <td><code>@nav-highlight</code></td>
-<td><a class="cross-ref-sec" href="#sec:nav-highlight">5.13</a></td>
+<td><a class="cross-ref-sec" href="#sec:nav-highlight">5.14</a></td>
 </tr>
 <tr>
 <td>pages</td>
 <td>paginate HTML for printing</td>
 <td><code>@pages</code></td>
 <td><code>@pages</code></td>
-<td><a class="cross-ref-sec" href="#sec:pages">5.14</a></td>
+<td><a class="cross-ref-sec" href="#sec:pages">5.15</a></td>
 </tr>
 <tr>
 <td>right-quote</td>
 <td>right-align quote footers</td>
 <td></td>
 <td><code>@right-quote</code></td>
-<td><a class="cross-ref-sec" href="#sec:right-quote">5.16</a></td>
+<td><a class="cross-ref-sec" href="#sec:right-quote">5.17</a></td>
 </tr>
 <tr>
 <td>snap</td>
 <td>snap slides</td>
 <td><code>@snap</code></td>
 <td><code>@snap</code></td>
-<td><a class="cross-ref-sec" href="#sec:snap">5.15</a></td>
+<td><a class="cross-ref-sec" href="#sec:snap">5.16</a></td>
 </tr>
 <tr>
 <td>snap-clean</td>
 <td>clean slide theme</td>
 <td><code>@snap-clean</code></td>
 <td></td>
-<td><a class="cross-ref-sec" href="#sec:snap">5.15</a></td>
+<td><a class="cross-ref-sec" href="#sec:snap">5.16</a></td>
 </tr>
 <tr>
 <td>tabsets</td>
@@ -5168,7 +5168,7 @@ A reference of CSS/JS assets in the <code>lite.js</code> repository.</p>
 <td>highlight TOC items on scroll</td>
 <td></td>
 <td><code>@toc-highlight</code></td>
-<td><a class="cross-ref-sec" href="#sec:toc-highlight">5.12</a></td>
+<td><a class="cross-ref-sec" href="#sec:toc-highlight">5.13</a></td>
 </tr>
 </tbody>
 </table>
@@ -5343,7 +5343,7 @@ element and its descendants, regardless of the order of the CSS. For example,
 <code>:root { --accent: seagreen; }</code> changes the color of all links and the site
 navigation bar, and <code>.site-nav { --accent: crimson; }</code> changes only the
 navigation bar. Assets with their own variables (e.g., <code>--paper-width</code> in
-<a class="cross-ref-sec" href="#sec:pages">5.14</a>) document them in their sections.</p>
+<a class="cross-ref-sec" href="#sec:pages">5.15</a>) document them in their sections.</p>
 <h3 id="sec:use-css-js-from-the-web"><span class="section-number">5.3.3</span> Use CSS/JS from the web</h3>
 <p>Many people have published small stylesheets that make plain HTML pages look
 nice, such as <a href="https://watercss.kognise.dev">Water.css</a>,
@@ -5576,7 +5576,7 @@ xfun::tabset(cfg, dput)
 </li>
 </ul>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/tabsets.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.17.0/js/tabsets.min.js" defer></script>
 <p>I have never loved YAML, but this time, I feel that YAML is adorable.</p>
 <h3 id="sec:from-sections"><span class="section-number">5.5.2</span> From sections</h3>
 <p>The second way to create a tabset is through section headings. If you add a
@@ -5765,7 +5765,19 @@ js: [&quot;@heading-anchor&quot;]
 </code></pre>
 <p>The anchors in this book are added exactly this way; hover over any heading and
 you will see the anchor symbol appear next to it.</p>
-<h2 id="sec:article"><span class="section-number">5.9</span> HTML articles</h2>
+<h2 id="sec:color-scheme"><span class="section-number">5.9</span> Color scheme</h2>
+<p>The default CSS follows your operating system’s color-scheme preference. To let
+readers switch between color modes themselves, add the <code>color-scheme</code> CSS and JS
+assets:</p>
+<pre><code class="language-yaml">css: [&quot;@default&quot;, &quot;@color-scheme&quot;]
+js: [&quot;@color-scheme&quot;]
+</code></pre>
+<p>The button cycles through automatic, dark, pure black, and light modes.
+Automatic mode follows the operating system preference, and the selected mode
+is saved in the browser for the next visit. The button appears in the page
+tools when available, or in the upper-right corner otherwise. The default CSS
+is required because the color-scheme stylesheet builds on its color filters.</p>
+<h2 id="sec:article"><span class="section-number">5.10</span> HTML articles</h2>
 <p>You can style an HTML page in an article format via the following CSS and JS:</p>
 <pre><code class="language-yaml">css: [&quot;@default&quot;, &quot;@article&quot;]
 js: [&quot;@sidenotes&quot;]
@@ -5779,7 +5791,7 @@ sidenotes.</li>
 </ul>
 <p>The web version of this book is also based on the article format, so you know
 what an article format looks like when you read the HTML version of the book.</p>
-<h3 id="sec:the-overall-style"><span class="section-number">5.9.1</span> The overall style</h3>
+<h3 id="sec:the-overall-style"><span class="section-number">5.10.1</span> The overall style</h3>
 <p>The maximum width of the article body is also 50em (<a class="cross-ref-sec" href="#sec:default-css">5.2</a>). For
 larger screens, this means there will be extra space in the left/right margin,
 where we can place auxiliary information, such as the TOC and footnotes. On
@@ -5797,22 +5809,22 @@ body {
 }
 ```
 </code></pre>
-<h3 id="sec:side-elements"><span class="section-number">5.9.2</span> Side elements</h3>
+<h3 id="sec:side-elements"><span class="section-number">5.10.2</span> Side elements</h3>
 <p>The TOC and footnotes are automatically placed in the margin if space permits.
 You can also write arbitrary content in the margin via a fenced <code>Div</code>.</p>
-<h4 id="sec:the-toc"><span class="section-number">5.9.2.1</span> The TOC</h4>
+<h4 id="sec:the-toc"><span class="section-number">5.10.2.1</span> The TOC</h4>
 <p>The TOC is sticky on the left side as you scroll down the article. If you do not
 like this behavior, you may cancel it via CSS:</p>
 <pre><code class="language-css">#TOC {
   top: unset;
 }
 </code></pre>
-<h4 id="sec:footnotes-on-the-side"><span class="section-number">5.9.2.2</span> Footnotes on the side</h4>
+<h4 id="sec:footnotes-on-the-side"><span class="section-number">5.10.2.2</span> Footnotes on the side</h4>
 <p>Footnotes are moved to the right side. When you move your cursor over a footnote
 number in the body, the footnote will be moved next to your cursor. This can be
 convenient when you have multiple footnotes on a line, since you do not need to
 look for a specific footnote in the margin.</p>
-<h4 id="sec:arbitrary-sidenotes"><span class="section-number">5.9.2.3</span> Arbitrary sidenotes</h4>
+<h4 id="sec:arbitrary-sidenotes"><span class="section-number">5.10.2.3</span> Arbitrary sidenotes</h4>
 <p>You can write anything in the margin by using a fenced <code>Div</code> with the classes
 <code>.side</code> and <code>.side-left</code> or <code>.side-right</code>.</p>
 <div class="side side-left">
@@ -5846,9 +5858,9 @@ article body). What we need to do next is move it further to the right by 200px
 (i.e., its width), which is done by the <code>-200px</code> right margin. Remember, a
 positive right margin in CSS moves an element to the left, and a negative right
 margin moves it to the right.</p>
-<h3 id="sec:body-elements"><span class="section-number">5.9.3</span> Body elements</h3>
+<h3 id="sec:body-elements"><span class="section-number">5.10.3</span> Body elements</h3>
 <p>Inside the article body, you can write a few special elements.</p>
-<h4 id="sec:full-width-elements"><span class="section-number">5.9.3.1</span> Full-width elements</h4>
+<h4 id="sec:full-width-elements"><span class="section-number">5.10.3.1</span> Full-width elements</h4>
 <p>When an element is wider than the article body, you can show it in its full
 width by enclosing the element in a fenced <code>Div</code> with the class <code>.fullwidth</code>,
 e.g.,</p>
@@ -5882,7 +5894,7 @@ plot(sunspots, col = 'red')
 grid()
 ```
 </code></pre>
-<h4 id="sec:left-right-quotes"><span class="section-number">5.9.3.2</span> Left/right quotes</h4>
+<h4 id="sec:left-right-quotes"><span class="section-number">5.10.3.2</span> Left/right quotes</h4>
 <div class="quote-right">
 <blockquote>
 <p>Whenever you find that you are on the side of the majority, it is time to
@@ -5901,7 +5913,7 @@ a quote, just use the blockquote syntax <code>&gt;</code>, e.g.,</p>
 &gt; ---Someone
 :::
 </code></pre>
-<h4 id="sec:margin-embedding"><span class="section-number">5.9.3.3</span> Margin embedding</h4>
+<h4 id="sec:margin-embedding"><span class="section-number">5.10.3.3</span> Margin embedding</h4>
 <p>You can embed elements on the left or right margin using a fenced <code>Div</code> with the
 class <code>.embed-left</code> or <code>.embed-right</code>. These elements will float to the left or
 right and exceed the margin by about 200px, which can save some space in the
@@ -5972,8 +5984,8 @@ text.</p>
 </div>
 <p>We have embedded a table of the first 4 rows of the <code>mtcars</code> data on the right
 margin, which you can see if the browser window is wide enough.</p>
-<h2 id="sec:book"><span class="section-number">5.10</span> HTML books</h2>
-<p>The book style builds on top of the article style (<a class="cross-ref-sec" href="#sec:article">5.9</a>) to turn a
+<h2 id="sec:book"><span class="section-number">5.11</span> HTML books</h2>
+<p>The book style builds on top of the article style (<a class="cross-ref-sec" href="#sec:article">5.10</a>) to turn a
 document with multiple first-level headings (<code>#</code>) into a book, in which each
 <code>&lt;h1&gt;</code> starts a new chapter. You typically load it together with the default and
 article assets:</p>
@@ -5996,25 +6008,25 @@ a <code>Chapter N</code> prefix to the chapter number and a bottom border under 
 chapter title.</p>
 </li>
 <li>
-<p>Styles the per-chapter TOC box (<a class="cross-ref-sec" href="#sec:chapter-toc">5.11</a>).</p>
+<p>Styles the per-chapter TOC box (<a class="cross-ref-sec" href="#sec:chapter-toc">5.12</a>).</p>
 </li>
 </ul>
 <p>The book style is intended for longer documents that are split into chapters. A
 common way to author a book is to write each chapter in a separate <code>.Rmd</code> file
 and combine them via a <code>_litedown.yml</code> config file. See <a class="cross-ref-chp" href="#chp:sites">8</a> for the
 details of building multi-file books and websites.</p>
-<h2 id="sec:chapter-toc"><span class="section-number">5.11</span> Chapter TOC</h2>
+<h2 id="sec:chapter-toc"><span class="section-number">5.12</span> Chapter TOC</h2>
 <pre><code class="language-yaml">js: [&quot;@chapter-toc&quot;]
 </code></pre>
-<p>For books (<a class="cross-ref-sec" href="#sec:book">5.10</a>) with a full-document TOC (<a class="cross-ref-sec" href="#sec:toc">4.3.15</a>), the <code>chapter-toc.js</code>
+<p>For books (<a class="cross-ref-sec" href="#sec:book">5.11</a>) with a full-document TOC (<a class="cross-ref-sec" href="#sec:toc">4.3.15</a>), the <code>chapter-toc.js</code>
 script copies the sub-items of each chapter in the main TOC to the beginning of
 that chapter (right under the <code>&lt;h1&gt;</code>, or after the epigraph if the chapter
 starts with one). This gives readers a local outline of the chapter they are
 about to read, without having to scroll back to the main TOC.</p>
 <p>On wide screens, <code>book.css</code> hides this in-chapter copy by default (since the
 main TOC is already visible in the margin), and only shows it on narrow screens
-or when the page is paginated for printing (<a class="cross-ref-sec" href="#sec:pages">5.14</a>).</p>
-<h2 id="sec:toc-highlight"><span class="section-number">5.12</span> Highlight TOC items</h2>
+or when the page is paginated for printing (<a class="cross-ref-sec" href="#sec:pages">5.15</a>).</p>
+<h2 id="sec:toc-highlight"><span class="section-number">5.13</span> Highlight TOC items</h2>
 <pre><code class="language-yaml">js: [&quot;@toc-highlight&quot;]
 </code></pre>
 <p>As you scroll through a document, <code>toc-highlight.js</code> adds the class <code>active</code> to
@@ -6028,7 +6040,7 @@ item with CSS, e.g., to make it bold:</p>
   font-weight: bold;
 }
 </code></pre>
-<h2 id="sec:nav-highlight"><span class="section-number">5.13</span> Highlight the current page in navigation</h2>
+<h2 id="sec:nav-highlight"><span class="section-number">5.14</span> Highlight the current page in navigation</h2>
 <pre><code class="language-yaml">js: [&quot;@nav-highlight&quot;]
 </code></pre>
 <p><code>nav-highlight.js</code> sets <code>aria-current=&quot;page&quot;</code> on the links in <code>&lt;nav&gt;</code> that point
@@ -6042,7 +6054,7 @@ links on hover. You can style the current link with CSS, e.g.,</p>
   font-weight: bold;
 }
 </code></pre>
-<h2 id="sec:pages"><span class="section-number">5.14</span> Paged HTML</h2>
+<h2 id="sec:pages"><span class="section-number">5.15</span> Paged HTML</h2>
 <pre><code class="language-yaml">css: [&quot;@pages&quot;]
 js: [&quot;@pages&quot;]
 </code></pre>
@@ -6050,7 +6062,7 @@ js: [&quot;@pages&quot;]
 the page into discrete pages of a fixed size (A4 paper by default), which is
 mainly useful for printing the HTML to PDF (e.g., via a browser’s print dialog)
 with proper page headers, footers, and page numbers.</p>
-<h3 id="sec:trigger-pagination"><span class="section-number">5.14.1</span> Trigger pagination</h3>
+<h3 id="sec:trigger-pagination"><span class="section-number">5.15.1</span> Trigger pagination</h3>
 <p>Pagination is not applied by default after you simply load the CSS/JS assets on
 the page, because it completely reorganizes the original page, and can take a
 while for long documents.<sup class="footnote-ref"><a href="#fn-05-assets-1" id="fnref-05-assets-1" data-footnote-ref>10</a></sup> There are four ways to trigger it:</p>
@@ -6094,7 +6106,7 @@ the print dialog of a browser (or <code>xfun::browser_print(&quot;index.html&quo
 <code>wait</code>) cannot wait, so such content may be measured at the wrong size and
 overflow its page. If your document has such content, paginate it first, as in
 the example above.</p>
-<h3 id="sec:pages-events"><span class="section-number">5.14.2</span> Run code before and after pagination</h3>
+<h3 id="sec:pages-events"><span class="section-number">5.15.2</span> Run code before and after pagination</h3>
 <p>The events <code>pagesjs:before</code> and <code>pagesjs:after</code> on <code>window</code> let you change the
 page around pagination. For example, remove the elements that are useful on
 screen but not on paper (such as a comment section or post navigation links)
@@ -6105,7 +6117,7 @@ before the pages are created:</p>
 });
 </code></pre>
 <p>Another use is to adapt the page to what the script expects. For example, rename
-the ID of a table of contents (see <a class="cross-ref-sec" href="#sec:pages-other">5.14.7</a>):</p>
+the ID of a table of contents (see <a class="cross-ref-sec" href="#sec:pages-other">5.15.7</a>):</p>
 <pre><code class="language-js">addEventListener(&quot;pagesjs:before&quot;, () =&gt; {
   const toc = document.getElementById(&quot;TableOfContents&quot;);
   if (toc) toc.id = &quot;TOC&quot;;
@@ -6119,8 +6131,8 @@ there are:</p>
 });
 </code></pre>
 <p>Register the listeners before <code>pages.js</code> starts the pagination (e.g., load your
-script before <code>pages.js</code>, as in <a class="cross-ref-sec" href="#sec:pages-other">5.14.7</a>).</p>
-<h3 id="sec:how-elements-are-put-on-pages"><span class="section-number">5.14.3</span> How elements are put on pages</h3>
+script before <code>pages.js</code>, as in <a class="cross-ref-sec" href="#sec:pages-other">5.15.7</a>).</p>
+<h3 id="sec:how-elements-are-put-on-pages"><span class="section-number">5.15.3</span> How elements are put on pages</h3>
 <p>The script fills pages one by one with as much content as possible. When an
 element does not fit on the rest of the current page, it is broken into two
 pieces: the first piece stays on the current page, and the rest goes to the next
@@ -6154,8 +6166,8 @@ containers. You can also keep any element in one piece with the CSS property
 </code></pre>
 <p>An element that is not broken moves to the next page if it does not fit. If it
 is taller than a whole page, it gets a page of its own, which is printed over
-several physical pages (see <a class="cross-ref-sec" href="#sec:pages-troubleshooting">5.14.9</a>). Figures with captions
-are treated specially (see <a class="cross-ref-sec" href="#sec:pages-floats">5.14.4</a>).</p>
+several physical pages (see <a class="cross-ref-sec" href="#sec:pages-troubleshooting">5.15.9</a>). Figures with captions
+are treated specially (see <a class="cross-ref-sec" href="#sec:pages-floats">5.15.4</a>).</p>
 <p>The script also tries to make pages look better:</p>
 <ul>
 <li>
@@ -6176,7 +6188,7 @@ either), so that a tiny overflow does not push the last line to a new page
 or make the page scrollable.</p>
 </li>
 </ul>
-<h3 id="sec:pages-floats"><span class="section-number">5.14.4</span> Floats</h3>
+<h3 id="sec:pages-floats"><span class="section-number">5.15.4</span> Floats</h3>
 <p>Like floating environments in LaTeX, a <em>float</em> does not leave a big gap at the
 bottom of a page. Floats are figures with captions (a <code>&lt;figure&gt;</code> or <code>.figure</code>
 that contains a <code>&lt;figcaption&gt;</code> or <code>.caption</code>) and any element with the class
@@ -6202,7 +6214,7 @@ float stays in its wrappers (e.g., the <code>.chapter</code> that contains it), 
 class <code>pagesjs-waited</code> if it has waited.</p>
 <p>Because the content after a float can move before it, a float may be the first
 element on a page, followed by the last piece of an element that was broken on
-the previous page (<code>fragment-last</code>, see <a class="cross-ref-sec" href="#sec:pages-styles">5.14.6</a>).</p>
+the previous page (<code>fragment-last</code>, see <a class="cross-ref-sec" href="#sec:pages-styles">5.15.6</a>).</p>
 <p>Tables are not floats by default, so they can still be broken between pages. If
 you want a table to float, add the class <code>pagesjs-float</code> to its environment via the
 chunk option <code>tab.env</code> (see <a class="cross-ref-sec" href="#sec:option-tab">2.2.23</a>), e.g., <code>tab.env = '.table .pagesjs-float'</code>.</p>
@@ -6213,15 +6225,15 @@ this threshold, which is a percentage of the height of the page body, e.g.,</p>
 <pre><code class="language-html">&lt;body data-pages-float-page=&quot;60&quot;&gt;
 </code></pre>
 <p>A value of <code>100</code> means that no float takes a whole page by itself.</p>
-<h3 id="sec:pages-wide"><span class="section-number">5.14.5</span> Wide pages</h3>
+<h3 id="sec:pages-wide"><span class="section-number">5.15.5</span> Wide pages</h3>
 <p>A table with many columns or a wide figure may not fit the width of a portrait
-page, even if you make it full-width (<a class="cross-ref-sec" href="#sec:article">5.9</a>). Give such an element the
+page, even if you make it full-width (<a class="cross-ref-sec" href="#sec:article">5.10</a>). Give such an element the
 class <code>pagesjs-wide</code>, and it will be put on a landscape page of its own, e.g.,</p>
 <pre><code class="language-html">&lt;div class=&quot;pagesjs-wide&quot;&gt;...&lt;/div&gt;
 </code></pre>
 <p>In Markdown, use a fenced <code>Div</code> (<code>::: pagesjs-wide</code>). The script does not detect
 wide elements by itself, so only the elements that you mark are moved.</p>
-<p>A wide element behaves like a float that takes a whole page (<a class="cross-ref-sec" href="#sec:pages-floats">5.14.4</a>):
+<p>A wide element behaves like a float that takes a whole page (<a class="cross-ref-sec" href="#sec:pages-floats">5.15.4</a>):
 it is never broken; if it does not fit on the rest of the current page, it goes
 to a new page, the content after it fills the gap, and it is centered vertically
 on its page. The page has the classes <code>page-float</code> and <code>page-wide</code>, and it has
@@ -6237,7 +6249,7 @@ text is never rotated: the landscape page is just a wider sheet than the other
 pages, so readers do not have to turn their heads or screens. In a window that is
 narrower than the sheet, scroll horizontally, as for other pages (pages keep
 their paper size).</p>
-<h3 id="sec:pages-styles"><span class="section-number">5.14.6</span> Page layout and styles</h3>
+<h3 id="sec:pages-styles"><span class="section-number">5.15.6</span> Page layout and styles</h3>
 <p>The paper size and margins are defined by CSS variables, which you can override.
 <a class="cross-ref-fig" href="#fig:pages-layout">10</a> shows which variable controls which part of a page. Each tab
 is an element of the page (with its class), and the colored areas are the
@@ -6272,16 +6284,17 @@ spacing set by the variables.</p>
 .pd-margins {
   display: grid;
   grid-template-columns: auto 1fr auto;
+  background: color-mix(in srgb, orange 35%, transparent);
   > div { padding: .3em; }
   .pd-mt, .pd-mb { grid-column: 1 / -1; }
   .pd-ml, .pd-mr { writing-mode: vertical-rl; }
   .pd-ml { transform: rotate(180deg); }
 }
-.pd-margins > div:not(.pd-inner), .pd-gap {
-  background: color-mix(in srgb, orange 35%, transparent);
-}
 .pd-gap { padding: .3em; }
-.pd-inner { padding: 0 !important; background: Canvas; }
+.pd-inner {
+  padding: 0 !important;
+  :is(.tab-link, .tab-pane) { background: #fff; }
+}
 .pd-box { padding: .5em; min-height: 3em; text-align: center; }
 .pd-body { min-height: 8em; }
 </style>
@@ -6399,7 +6412,7 @@ with CSS only, e.g.,</p>
 }
 </code></pre>
 <p>The document title is the first <code>&lt;h1&gt;</code> with the class <code>title</code>, <code>&lt;h1&gt;</code> in the
-frontmatter (see <a class="cross-ref-sec" href="#sec:pages-other">5.14.7</a>), element with the class <code>title</code>, or <code>&lt;h1&gt;</code> in
+frontmatter (see <a class="cross-ref-sec" href="#sec:pages-other">5.15.7</a>), element with the class <code>title</code>, or <code>&lt;h1&gt;</code> in
 the document, in this order of preference. The section title is the last heading
 (<code>&lt;h2&gt;</code>, or <code>&lt;h1&gt;</code> in a book) before the page, i.e., the section in which the
 page starts. If a heading has the attribute <code>data-short-title</code>, its value is
@@ -6438,7 +6451,7 @@ footnotes of a page are moved to the bottom of the page. The classes <code>side<
 <code>side-left</code>, and <code>side-right</code> are removed from the table of contents, footnotes,
 and chapter links, because they put these elements in the margins of the screen,
 which does not make sense on a page.</p>
-<h3 id="sec:pages-other"><span class="section-number">5.14.7</span> Paginate other HTML pages</h3>
+<h3 id="sec:pages-other"><span class="section-number">5.15.7</span> Paginate other HTML pages</h3>
 <p>The <code>pages</code> assets are not limited to <strong>litedown</strong> output. They can paginate
 any HTML page, e.g., a blog post generated by Hugo. Load them on the page, e.g.,
 from a CDN (or use local copies):</p>
@@ -6473,7 +6486,7 @@ in page headers.</p>
 <code>&lt;nav id=&quot;TOC&quot;&gt;</code>), so that the script can find it, put it on its own page, and
 add page numbers to its links. Other IDs, such as the <code>TableOfContents</code> that
 Hugo uses by default, are not recognized (you can rename it in a <code>pagesjs:before</code>
-listener, see <a class="cross-ref-sec" href="#sec:pages-events">5.14.2</a>).</p>
+listener, see <a class="cross-ref-sec" href="#sec:pages-events">5.15.2</a>).</p>
 <p>If you cannot edit <code>&lt;body&gt;</code> (e.g., it is generated by a theme), set the
 attributes with a script instead. Pagination starts only after the page is
 fully loaded, so the script can run any time before that, as long as it is
@@ -6509,7 +6522,7 @@ is its children, stacked like the real DOM tree:</p>
     border-color: color-mix(in srgb, orange 60%, transparent);
   }
   > .tabset > .tab-pane { background: none; }
-  .tab-link.active { background: Canvas; }
+  .tab-link.active { background: #fff; }
   .tab-link { border-color: color-mix(in srgb, orange 60%, transparent); }
   pre { margin: .3em 0 0; }
   pre, code { background: none !important; }
@@ -6645,7 +6658,7 @@ into them.</p>
 <p>You can also create pages yourself with <code>&lt;div class=&quot;pagesjs-page&quot;&gt;</code>. An empty
 one is a page break (the content after it goes into this page). One that already
 has content is kept as it is, and the content after it starts on a new page.</p>
-<h3 id="sec:pages-tools"><span class="section-number">5.14.8</span> Toolbar buttons</h3>
+<h3 id="sec:pages-tools"><span class="section-number">5.15.8</span> Toolbar buttons</h3>
 <p>After the pagination, buttons appear at the top left of the window (they are not
 printed):</p>
 <ul>
@@ -6662,8 +6675,8 @@ outlined in red. The button is not shown if there is no problem.</p>
 </li>
 </ul>
 <p>Click the button again, press <code>Esc</code>, or click elsewhere to close the panel.</p>
-<h3 id="sec:pages-troubleshooting"><span class="section-number">5.14.9</span> Troubleshooting</h3>
-<p>Use the button for problems (<a class="cross-ref-sec" href="#sec:pages-tools">5.14.8</a>) to find the pages and elements
+<h3 id="sec:pages-troubleshooting"><span class="section-number">5.15.9</span> Troubleshooting</h3>
+<p>Use the button for problems (<a class="cross-ref-sec" href="#sec:pages-tools">5.15.8</a>) to find the pages and elements
 that need your attention. If an element that cannot be broken is taller than a
 page, the script cannot make it fit, so the page is marked with the class
 <code>page-multiple</code> and printed over several physical pages. The number of these
@@ -6675,7 +6688,7 @@ been moved: CSS rules that depend on the position of an element (such as
 <code>main &gt; p</code>, <code>:first-child</code>, or sibling selectors) may not apply to the pieces of
 a broken element. Use the classes <code>pagesjs-fragmented</code>, <code>fragment-first</code>, and
 <code>fragment-last</code> to style the pieces.</p>
-<h2 id="sec:snap"><span class="section-number">5.15</span> HTML slides</h2>
+<h2 id="sec:snap"><span class="section-number">5.16</span> HTML slides</h2>
 <p>With <code>snap.css</code> and <code>snap.js</code>, you can create lightweight HTML slides:</p>
 <pre><code class="language-yaml">css: [&quot;@default&quot;, &quot;@snap&quot;]
 js: [&quot;@snap&quot;]
@@ -6685,7 +6698,7 @@ Snap</a>
 technique: each slide is a full-screen section, and scrolling snaps from one
 slide to the next. The <code>snap.js</code> script does the work of grouping the content
 into slide containers, and <code>snap.css</code> styles them.</p>
-<h3 id="sec:creating-slides"><span class="section-number">5.15.1</span> Creating slides</h3>
+<h3 id="sec:creating-slides"><span class="section-number">5.16.1</span> Creating slides</h3>
 <p>Once the assets are loaded, the document is split into slides. There are two
 ways to start a new slide: a horizontal rule (<code>---</code>), or a level-two section
 heading (<code>##</code>). Pick only one way in a document. For example, with horizontal
@@ -6716,7 +6729,7 @@ Content.
 it is tall, and at least 992px wide). On narrower windows or mobile devices, it
 falls back to a normal continuous article, so the same document reads fine on a
 phone.</p>
-<h3 id="sec:navigating-and-presenting"><span class="section-number">5.15.2</span> Navigating and presenting</h3>
+<h3 id="sec:navigating-and-presenting"><span class="section-number">5.16.2</span> Navigating and presenting</h3>
 <p>Since slides are just a scrollable page, you can navigate with the usual scroll
 wheel, arrow keys, or <code>PageUp</code> / <code>PageDown</code>. In addition, <code>snap.js</code> provides a
 few keyboard shortcuts:</p>
@@ -6738,7 +6751,7 @@ appends <code>#N</code> to the URL, so you can link directly to a specific slide
 is shown at the bottom left (starting when you go fullscreen); click it to
 restart. You can turn it into a countdown timer by adding your own
 <code>&lt;span class=&quot;timer&quot; data-total=&quot;1200&quot;&gt;&lt;/span&gt;</code> (seconds).</p>
-<h3 id="sec:styling-slides"><span class="section-number">5.15.3</span> Styling slides</h3>
+<h3 id="sec:styling-slides"><span class="section-number">5.16.3</span> Styling slides</h3>
 <p>You can add attributes to an individual slide with an HTML comment that starts
 with <code>#</code>, whose content is plain HTML attributes applied to the slide container,
 e.g.,</p>
@@ -6764,7 +6777,7 @@ e.g.,</p>
 background image through its <code>style</code> attribute, and a slide with the
 <code>contenteditable</code> attribute can be edited live during a presentation (edits are
 not saved).</p>
-<h3 id="sec:printing-and-themes"><span class="section-number">5.15.4</span> Printing and themes</h3>
+<h3 id="sec:printing-and-themes"><span class="section-number">5.16.4</span> Printing and themes</h3>
 <p>When printed, slides are rendered as a continuous document with a smaller font
 to save paper; if you want one slide per page, print from the overview mode or
 add print CSS (<code>@media print</code>). For a fixed aspect ratio (useful when presenting
@@ -6775,7 +6788,7 @@ style; load it after <code>snap.css</code>, e.g., <code>css: [&quot;@default&quo
 <p>There are more features and caveats than can be covered here. For <a href="https://pkg.yihui.org/litedown/examples/045-snap-slides.html">the full
 guide</a>, see the
 examples page.</p>
-<h2 id="sec:right-quote"><span class="section-number">5.16</span> Right-align a quote footer</h2>
+<h2 id="sec:right-quote"><span class="section-number">5.17</span> Right-align a quote footer</h2>
 <p>You can use the script <code>right-quote.js</code> to right-align a blockquote footer if it
 starts with an em-dash (<code>---</code>). More precisely, the script right-aligns any
 paragraph (<code>&lt;p&gt;</code>) whose text starts with an em-dash (<code>—</code>, <code>―</code>, or <code>---</code>), which
@@ -6788,7 +6801,7 @@ of our inner voice. Why should we fry each of our actions like a piece of cake
 on a sensible frying pan?</p>
 <p>—Milan Kundera, <em>Immortal</em></p>
 </blockquote>
-<h2 id="sec:center-img"><span class="section-number">5.17</span> Center images</h2>
+<h2 id="sec:center-img"><span class="section-number">5.18</span> Center images</h2>
 <pre><code class="language-yaml">js: [&quot;@center-img&quot;]
 </code></pre>
 <p>The <code>center-img.js</code> script horizontally centers an image (<code>&lt;img&gt;</code>), video
@@ -6797,7 +6810,7 @@ paragraph. For a standalone <code>&lt;img&gt;</code> that is not already wrapped
 script also wraps it in a link pointing to the image source, so readers can
 click on it to open the full image. In addition, a paragraph containing only the
 horizontal rule marker <code>* * *</code> is centered.</p>
-<h2 id="sec:external-link"><span class="section-number">5.18</span> Open external links in new windows</h2>
+<h2 id="sec:external-link"><span class="section-number">5.19</span> Open external links in new windows</h2>
 <pre><code class="language-yaml">js: [&quot;@external-link&quot;]
 </code></pre>
 <p>The <code>external-link.js</code> script identifies external links (those whose <code>href</code>
@@ -6806,7 +6819,7 @@ so they open in a new tab or window. Links that do not have a <code>title</code>
 get one set to their (decoded) URL, which shows as a tooltip on hover. For a
 bare link whose text is identical to its URL, the leading protocol (and a
 trailing hash) is stripped from the displayed text to make it shorter.</p>
-<h2 id="sec:key-buttons"><span class="section-number">5.19</span> Style keyboard shortcuts</h2>
+<h2 id="sec:key-buttons"><span class="section-number">5.20</span> Style keyboard shortcuts</h2>
 <p>The script <code>key-buttons.js</code> identifies keys and the CSS styles them, which can
 be useful for <a href="https://yihui.org/en/2023/02/key-buttons/">showing keyboard
 shortcuts</a>.</p>
@@ -7274,7 +7287,7 @@ already exists, so that you do not accidentally overwrite files. If you do not
 provide a filename extension, <code>.Rmd</code> will be appended automatically.</p>
 <p>For <code>.Rmd</code> / <code>.md</code> / <code>.R</code> files, you can also select HTML features via
 checkboxes, such as callouts (<a class="cross-ref-sec" href="#sec:callout">5.7</a>), tabsets (<a class="cross-ref-sec" href="#sec:tabsets">5.5</a>), and the
-article format (<a class="cross-ref-sec" href="#sec:article">5.9</a>). See <a class="cross-ref-tab" href="#tab:assets">6</a> for the full list of features.
+article format (<a class="cross-ref-sec" href="#sec:article">5.10</a>). See <a class="cross-ref-tab" href="#tab:assets">6</a> for the full list of features.
 The corresponding CSS/JS assets will be added to the YAML metadata of the new
 file automatically. You can also start from a preset (blank, article, slides, or
 book), and a preview of the YAML frontmatter is displayed in the dialog.</p>
@@ -7484,7 +7497,7 @@ layout elements so that pages look reasonable without any configuration:</p>
 <p>The default CSS assets are
 <code>@default</code>, <code>@article</code>, <code>@copy-button</code>, <code>@heading-anchor</code>, and <code>@pages</code>, and the default
 JS assets are <code>@sidenotes</code>, <code>@toc-highlight</code>, <code>@copy-button</code>, <code>@heading-anchor</code>, <code>@pages</code>, and <code>nav-highlight</code>. In
-other words, each page uses the article format (<a class="cross-ref-sec" href="#sec:article">5.9</a>) by default.</p>
+other words, each page uses the article format (<a class="cross-ref-sec" href="#sec:article">5.10</a>) by default.</p>
 </li>
 <li>
 <p>If <code>include_before</code> is not provided, a navigation menu is automatically
@@ -8357,7 +8370,7 @@ R package version 2.4.1, <a href="https://geobosh.github.io/rbibutils/">https://
 </p>
 <p id="ref-R-litedown">Xie Y (2026).
 <em>litedown: A Lightweight Version of R Markdown</em>.
-R package version 1.0.30, <a href="https://github.com/yihui/litedown">https://github.com/yihui/litedown</a>. 
+R package version 1.0.31, <a href="https://github.com/yihui/litedown">https://github.com/yihui/litedown</a>. 
 </p>
 <p id="ref-R-xfun">Xie Y (2026).
 <em>xfun: Supporting Functions for Packages Maintained by Yihui Xie</em>.
@@ -8366,21 +8379,21 @@ R package version 0.63.4, <a href="https://github.com/yihui/xfun">https://github
 </div>
 </div>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/sidenotes.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/toc-highlight.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/copy-button.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/heading-anchor.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/pages.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/chapter-toc.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/external-link.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/right-quote.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/key-buttons.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/callout.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.17.0/js/sidenotes.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.17.0/js/toc-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.17.0/js/copy-button.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.17.0/js/heading-anchor.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.17.0/js/pages.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.17.0/js/chapter-toc.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.17.0/js/external-link.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.17.0/js/right-quote.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.17.0/js/key-buttons.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.17.0/js/callout.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/combine/npm/katex@0.19.1/dist/katex.min.js,npm/katex@0.19.1/dist/contrib/auto-render.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/render-katex.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/prism-lite.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.17.0/js/render-katex.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.17.0/js/prism-lite.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/pele@1.13.0/dist/pele.global.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/render-pele.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.16.14/js/link-functions.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.17.0/js/render-pele.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.17.0/js/link-functions.min.js" defer></script>
 </body>
 </html>
