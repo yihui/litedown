@@ -1,4 +1,4 @@
-# CHANGES IN litedown VERSION 1.1
+# litedown 1.1
 
 - Level-one headings with the `.part` attribute (e.g., `# Foundations {.part}`) now start a [part](https://pkg.yihui.org/litedown/book/#sec:parts) that groups the chapters after it, with Roman-numeral numbering in HTML and `\part{}` in LaTeX output.
 
@@ -42,7 +42,7 @@
 
 - `fuse_book()` and `fuse_site()` show file-level progress; use `quiet = TRUE` to hide it. `fuse_site()` also reports skipped inputs.
 
-# CHANGES IN litedown VERSION 1.0
+# litedown 1.0
 
 - The Markdown backend has been changed from the **commonmark** package to a copy of 'cmark-gfm' bundled with **litedown**, with our own patches and extensions. Features that used to be emulated with fragile text processing in R (LaTeX math, superscript/subscript/strikethrough, raw content blocks, and inline attributes on links and images) are now handled directly by the Markdown parser, which is faster and more reliable, especially for large documents and documents with multibyte (e.g., CJK) characters. This also fixes several long-standing rendering bugs (#33, #135, #139). The **commonmark** package is no longer a dependency (#141, #142, #143). Rendering output is essentially unchanged, with one minor exception: superscript, subscript, and strikethrough now require the delimiters to "hug" their content (e.g., `a^b^` works, but `a ^ b ^` no longer produces a superscript), consistent with how `*emphasis*` works.
 
@@ -98,13 +98,13 @@
 
 - The `@appendix` JS asset is no longer loaded by the `article` feature of `vest()` or by sites and books. A heading with the attribute `.appendix` is no longer wrapped in a `div.appendix` container; it only has the class `appendix`.
 
-# CHANGES IN litedown VERSION 0.11
+# litedown 0.11
 
 - The `bibliography` field can now point to an R file containing `bibentry()` calls (e.g., `inst/REFERENCES.R`) in addition to `.bib` files, and both types can be mixed (thanks, @marberts, #136).
 
 - Fixed a bug in `mark()` that a trailing newline was appended to the wrong lines when a closing HTML tag was followed by a code block (thanks, @ben-schwen, #135).
 
-# CHANGES IN litedown VERSION 0.10
+# litedown 0.10
 
 - Added minimal book and website project templates that can be discovered by RStudio from `File` > `New Project` > `New Directory` > `Project using litedown`. You can also create them programmatically with `litedown:::proj_skeleton(path, type)`, where `type` is `"book"` or `"site"` (thanks, @jangorecki, #97).
 
@@ -128,7 +128,7 @@
 
 - Fixed a bug that `detect_pkg()` doesn't work when `R CMD check` checks package vignettes.
 
-# CHANGES IN litedown VERSION 0.9
+# litedown 0.9
 
 - Provided [a new chunk option `filter`](https://pkg.yihui.org/litedown/book/#sec:option-filter) to filter the output elements via a custom function. This makes it possible to re-order output elements. As a result, text output and plots from a `for`-loop can be interleaved (thanks, @reedacartwright, #106).
 
@@ -142,7 +142,7 @@
 
 - Fixed a bug in `pkg_manual()` that may lead to omission of certain items when building TOC.
 
-# CHANGES IN litedown VERSION 0.8
+# litedown 0.8
 
 - Added a new chunk option `fig.keep` to select plots to be kept in a code chunk (thanks, @Gabrielforest, #99). See https://pkg.yihui.org/litedown/book/#sec:option-fig for documentation.
 
@@ -156,7 +156,7 @@
 
 - `get_context('full_input')` gives the full path to the input file of `fuse()` (thanks, @rikivillalba, #104).
 
-# CHANGES IN litedown VERSION 0.7
+# litedown 0.7
 
 - `pkg_manual()` will exclude help pages with the keyword `internal` (thanks, @TimTaylor, #78).
 
@@ -170,7 +170,7 @@
 
 - Deleted vignettes `markdown-examples` and `markdown-output`. They are rendered on the package site now: https://pkg.yihui.org/litedown/examples/test-options.html
 
-# CHANGES IN litedown VERSION 0.6
+# litedown 0.6
 
 - Added a Markdown rendering option `offline` to download web resources when this option is set to true, so that the HTML output can be viewed offline (thanks, @TimTaylor, #73). See https://pkg.yihui.org/litedown/book/#sec:offline for more info.
 
@@ -184,7 +184,7 @@
 
 - `fuse_book()` will ignore YAML headers in book chapters except for the index chapter.
 
-# CHANGES IN litedown VERSION 0.5
+# litedown 0.5
 
 - Added a wizard in `roam()` to create new `.Rmd`/`.md`/`.R` files with selected HTML features.
 
@@ -222,7 +222,7 @@
 
 - Dropped **knitr** and **rmarkdown** from the `Suggests` field in `DESCRIPTION`. Previously, **litedown** allowed `rmarkdown::render()` to use the output formats `litedown::html_format` and `litedown::latex_format`. Now `rmarkdown::render()` is no longer supported, and `litedown::fuse()` must be used instead.
 
-# CHANGES IN litedown VERSION 0.4
+# litedown 0.4
 
 - Provided an option `options(litedown.roam.cleanup = TRUE)` to clean up the `*__files/` directory after previewing `.Rmd` or `.R` files via `litedown::roam()` (thanks, @TimTaylor, #36).
 
@@ -238,7 +238,7 @@
 
 - Fixed the bug that the span syntax `[text](){...}` doesn't work when `text` contains markup (e.g., bold or italic).
 
-# CHANGES IN litedown VERSION 0.3
+# litedown 0.3
 
 - Added a new engine `md` to output Markdown text both verbatim and as-is, which can be useful for showing Markdown examples, e.g.,
 
@@ -299,7 +299,7 @@
 
 - `fuse()` supports the output format `litedown::markdown_format` now, which generates the intermediate Markdown from R Markdown without further rendering Markdown to other formats. Using this output format is equivalent to `fuse(..., output = '.md')` or `fuse(..., output = 'markdown')` (thanks, @mikmart, #35).
 
-# CHANGES IN litedown VERSION 0.2
+# litedown 0.2
 
 - A data frame (or matrix/tibble) wrapped in `I()` is fully printed to a table now by default. Without `I()`, data objects are truncated to 10 rows by default when printing to tables.
 
@@ -311,6 +311,6 @@
 
 - The implicit latest version of jsdelivr resources will be resolved to an explicit version, e.g., `https://cdn.jsdelivr.net/npm/@xiee/utils/css/default.css` will be resolved to `https://cdn.jsdelivr.net/npm/@xiee/utils@X.Y.Z/css/default.css`, where `X.Y.Z` is the current latest version. This will make sure the HTML output containing jsdelivr resources is stable.
 
-# CHANGES IN litedown VERSION 0.1
+# litedown 0.1
 
 - Initial CRAN release.

@@ -7,10 +7,13 @@
     // if body doesn't contain headings or <hr>s, look into children (and their
     // children, e.g., <main> > <article>)
     (function find(el) {
-      for (const c of el.children) {
+      const children = [...el.children].filter(c =>
+        !c.matches('.frontmatter, .abstract, #TOC')
+      );
+      for (const c of children) {
         if (c.querySelectorAll(s).length >= n) return p = c;
       }
-      return [...el.children].some(find);
+      return children.some(find);
     })(p);
     return false;
   }
