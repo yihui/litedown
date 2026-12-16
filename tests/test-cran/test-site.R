@@ -263,8 +263,8 @@ assert('nav_github() links to the GitHub repo from BugReports in DESCRIPTION', {
   desc = file.path(p, 'DESCRIPTION')
   writeLines(c('Package: foo', 'BugReports: https://github.com/a/foo/issues'), desc)
   x = nav_github(p)
-  (has_match(x, I('](https://github.com/a/foo/ "GitHub repository")')))
-  (has_match(x, I('mark-github-24.svg){.no-invert}')))
+  (has_match(x, I('<a href="https://github.com/a/foo/" title="GitHub repository">')))
+  (has_match(x, I('<svg width="24" height="24"')))
   writeLines(c('Package: foo'), desc)
   (is.null(nav_github(p)))
 })
@@ -385,11 +385,12 @@ assert('the edit link is in the site nav only if the page has a source file', {
   # TODO: drop the version check once xfun 0.62.17 is on CRAN
   set_nav(file.path(d, 'sub', '..', 'examples/a.Rmd'))
   if (packageVersion('xfun') >= '0.62.17')
-    (has_match(getOption('litedown.html.meta')$include_before, 'class="edit-page"'))
+    (has_match(getOption('litedown.html.meta')$include_before, 'title="Edit this page"'))
   set_nav(file.path(d, 'index.Rmd'))
-  (has_match(getOption('litedown.html.meta')$include_before, !'edit-page'))
-  (has_match(getOption('litedown.html.meta')$include_before, 'pagesjs-toggle'))
-  (has_match(nav, I('($edit$ "Edit this page")')))
+  (has_match(getOption('litedown.html.meta')$include_before, !'Edit this page'))
+  (has_match(getOption('litedown.html.meta')$include_before, 'site-tools'))
+  (has_match(nav, I('href="$edit$" title="Edit this page"')))
+  (has_match(nav, I('<svg width="24" height="24"')))
 })
 
 assert('find_input() returns nested book/site dirs, not their files', {

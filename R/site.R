@@ -178,7 +178,8 @@ set_site_options = function(opts, input, root, extra = NULL, giscus = NULL) {
     m[[i]] = sub_vars(x, list(input = I(input), edit = I(edit)))
     # drop the edit link if the page has no source file on GitHub
     if (edit == '') m[[i]] = gsub(
-      '(<p>)?<a [^>]*class="edit-page"[^>]*>.*?</a>(?(1)</p>\n?)', '', m[[i]],
+      '(<p>)?<a href="" title="Edit this page">.*?</a>(?(1)</p>\n?)', '',
+      m[[i]],
       perl = TRUE
     )
     # comments go before the footer, not inside it
@@ -317,24 +318,25 @@ nav_brand = function(root = '.') {
   sprintf('[%s](%%s){.brand} <small class="version">v%s</small>', pkg, v)
 }
 
-# icons at the right end of the menu (see site.css, where the empty span pushes
-# them to the right): the print button of pages.js, an edit link (`$edit$` is set
-# per page), and a GitHub icon if the site `root` belongs to a package with a repo
+# Tools and icons at the right end of the menu: buttons supplied by optional
+# scripts, an edit link (`$edit$` is set per page), and a GitHub icon if the site
+# `root` belongs to a package with a repo.
 nav_icons = function(root = '.') {
   c(
-    '<span class="pagesjs-toggle"></span>',
-    '[![Edit this page](https://cdn.jsdelivr.net/npm/@primer/octicons@19/build/svg/pencil-24.svg){.no-invert}]($edit$ "Edit this page"){.edit-page}',
-    nav_github(root)
+    '<span class="site-tools">',
+    '<a href="$edit$" title="Edit this page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m3 21 4-1L21 6l-3-3L4 17zM14 7l3 3"/></svg></a>',
+    nav_github(root),
+    '</span>'
   )
 }
 
 nav_github = function(root = '.') {
   if (is.null(pkg <- in_dir(root, detect_pkg(error = FALSE)))) return()
   if (!length(repo <- github_link(attr(pkg, 'path')))) return()
-  sprintf(paste0(
-    '[![GitHub](https://cdn.jsdelivr.net/npm/@primer/octicons@19/build/svg/',
-    'mark-github-24.svg){.no-invert}](%s "GitHub repository")'
-  ), repo)
+  paste0(
+    '<a href="', repo,
+    '" title="GitHub repository"><svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 0 0-2.5 15.6v-2c-1.7.4-2.1-.6-2.1-.6-.3-.6-.7-.8-.7-.8-.5-.4 0-.4 0-.4.6 0 .9.6.9.6.5.8 1.3.6 1.9.4.1-.4.3-.7.4-.8C4.5 11.8 3 11.3 3 8.8c0-.7.3-1.3.7-1.8-.1-.2-.3-.9.1-1.8 0 0 .6-.2 1.8.7a6 6 0 0 1 4.8 0c1.2-.9 1.8-.7 1.8-.7.4.9.2 1.6.1 1.8.4.5.7 1.1.7 1.8 0 2.5-1.5 3-2.9 3.2.3.2.5.7.5 1.3v2.3A8 8 0 0 0 8 0"/></svg></a>'
+  )
 }
 
 menu_name = function(x) {
