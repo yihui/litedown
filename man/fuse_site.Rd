@@ -4,10 +4,12 @@
 \alias{fuse_site}
 \title{Fuse R Markdown documents individually under a directory}
 \usage{
-fuse_site(input = ".")
+fuse_site(input = ".", quiet = FALSE)
 }
 \arguments{
 \item{input}{The root directory of the site, or a vector of input file paths.}
+
+\item{quiet}{Whether to show the progress bar or skipped input files.}
 }
 \value{
 Output file paths (invisibly).
@@ -42,6 +44,17 @@ values are:
 \item \code{outdated}: Rebuild an input file if the modification time of its \code{.html}
 output file is older than the input or the config file \verb{_litedown.yml}.
 }
+
+A subdirectory that has its own \verb{_litedown.yml} with a \code{site} or \code{book} field
+is a project on its own: it is built in a new R session via \code{\link[=fuse_site]{fuse_site()}} or
+\code{\link[=fuse_book]{fuse_book()}} (following the same \code{rebuild} rule, based on the newest input
+file of the project), instead of its files being built as pages of the
+parent site.
+
+If the project root contains an \code{.Rprofile}, it is sourced in the new R
+session before rendering each \code{.Rmd} file. Relative paths in the profile
+are resolved from the project root. R may also source a profile at session
+startup, so the project profile can be run more than once.
 }
 \examples{
 # create a minimal book example in the temp dir

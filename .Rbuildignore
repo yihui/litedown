@@ -5,10 +5,10 @@
 Makefile
 ^\.github$
 ^LICENSE\.md$
-^book$
 ^examples$
 ^src/patches$
 ^site$
 .*\.tar\.gz$
 .*\.Rcheck$
 ^\.githooks$
+^NEWS.md$

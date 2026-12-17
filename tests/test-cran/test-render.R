@@ -125,6 +125,7 @@ assert('prose_index() returns the lines that are not inside a code block', {
   # edge cases
   (prose_index(character(0)) %==% integer(0))
   (prose_index(c('```', 'x', '```')) %==% integer(0))
+  (prose_index(c('a', '$$', '- x', '$$', 'b'), TRUE) %==% c(1L, 5L))
   # an element carrying an embedded newline still maps to a single index
   (prose_index(c('a\nb', '```', 'x', '```')) %==% 1L)
 })
@@ -132,7 +133,7 @@ assert('prose_index() returns the lines that are not inside a code block', {
 assert('GFM extensions are inert unless explicitly enabled', {
   # exact renderer output for enabled extensions is pinned in test-render.md;
   # here we only check that the features stay off by default
-  (!grepl('<table', markdown_html('|a|b|\n|-|-|\n|1|2|\n')))
-  (!grepl('<del>', markdown_html('~~x~~\n')))
-  (!grepl('<a href', markdown_html('see https://x.com\n')))
+  (has_match(markdown_html('|a|b|\n|-|-|\n|1|2|\n'), !'<table'))
+  (has_match(markdown_html('~~x~~\n'), !'<del>'))
+  (has_match(markdown_html('see https://x.com\n'), !'<a href'))
 })

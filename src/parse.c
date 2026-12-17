@@ -12,6 +12,7 @@
 #include "buffer.h"
 #include "extensions/litedown-extensions.h"
 #include "extensions/attributes.h"
+#include "extensions/math.h"
 
 /* Build a nested R list for a node and all of its descendants. Each node is a
  * named list with fields:
@@ -246,12 +247,11 @@ SEXP R_code_tokens(SEXP text, SEXP hardbreaks, SEXP smart, SEXP normalize,
  * mapping from cmark line numbers back to vector elements stays exact even when
  * an element already contains embedded newlines (e.g. mark() appends "\n" to
  * some lines before calling this): an element that contains c internal newlines
- * spans c+1 lines, and it is prose unless any of those lines is a code line.
+ * spans c+1 lines, and it is prose unless any of those lines is protected.
  *
- * Only code blocks are excluded (raw HTML blocks such as <pre> or <div> remain
- * prose), matching what the callers need (locating ::: fences, @refs, and
- * smart-typography targets, none of which occur inside code). */
-SEXP R_prose_lines(SEXP text) {
+ * Code blocks and, when requested, display math blocks are excluded. Raw HTML
+ * blocks such as <pre> or <div> remain prose. */
+SEXP R_prose_lines(SEXP text, SEXP math) {
   if (!Rf_isString(text))
     Rf_error("Argument 'text' must be string.");
 
@@ -288,16 +288,17 @@ SEXP R_prose_lines(SEXP text) {
       buf[off++] = '\n';
   }
 
-  /* parse the joined document (sourcepos gives exact code-block line numbers;
-   * no extensions are needed, as prose detection only depends on code blocks) */
+  /* Parse with source positions to locate code and optional math blocks. */
   SEXP joined = PROTECT(Rf_allocVector(STRSXP, 1));
   SET_STRING_ELT(joined, 0, Rf_mkCharLenCE(buf, (int) off, CE_UTF8));
   cmark_parser *parser;
+  SEXP extensions = PROTECT(Rf_allocVector(STRSXP, Rf_asLogical(math) ? 1 : 0));
+  if (Rf_asLogical(math)) SET_STRING_ELT(extensions, 0, Rf_mkChar("math"));
   cmark_node *doc = parse_document(
-    joined, R_NilValue, CMARK_OPT_DEFAULT | CMARK_OPT_SOURCEPOS, &parser
+    joined, extensions, CMARK_OPT_DEFAULT | CMARK_OPT_SOURCEPOS, &parser
   );
 
-  /* mark every line covered by a code block (1-based; index 0 unused) */
+  /* Mark every line covered by a protected block (index 0 unused). */
   char *is_code = (char *) R_alloc((size_t) nlines + 1, 1);
   memset(is_code, 0, (size_t) nlines + 1);
   cmark_iter *iter = cmark_iter_new(doc);
@@ -305,7 +306,9 @@ SEXP R_prose_lines(SEXP text) {
   while ((ev = cmark_iter_next(iter)) != CMARK_EVENT_DONE) {
     if (ev != CMARK_EVENT_ENTER) continue;
     cmark_node *node = cmark_iter_get_node(iter);
-    if (cmark_node_get_type(node) != CMARK_NODE_CODE_BLOCK) continue;
+    cmark_node_type type = cmark_node_get_type(node);
+    if (type != CMARK_NODE_CODE_BLOCK &&
+        !(Rf_asLogical(math) && type == CMARK_NODE_MATH_BLOCK)) continue;
     int s = cmark_node_get_start_line(node), e = cmark_node_get_end_line(node);
     if (s < 1) s = 1;
     if (e > nlines) e = nlines;
@@ -315,7 +318,7 @@ SEXP R_prose_lines(SEXP text) {
   cmark_parser_free(parser);
   cmark_node_free(doc);
 
-  /* an element is prose unless any of its lines is a code line */
+  /* An element is prose unless any of its lines is protected. */
   int nprose = 0;
   for (int i = 0; i < n; i++) {
     int s = start_line[i], e = (i < n - 1) ? start_line[i + 1] - 1 : nlines, code = 0;
@@ -332,7 +335,7 @@ SEXP R_prose_lines(SEXP text) {
     if (!code) INTEGER(out)[j++] = i + 1;
   }
 
-  UNPROTECT(2);
+  UNPROTECT(3);
   return out;
 }
 

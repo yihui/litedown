@@ -16,8 +16,7 @@ assert('smartypants() transforms ASCII typographic markers', {
   (smartypants('(c)') %==% '&copy;')
   (smartypants('(r)') %==% '&reg;')
   (smartypants('(tm)') %==% '&trade;')
-  # no transformation in code blocks
-  (smartypants(c('text (c)', '```', '(c)', '```')) %==% c('text &copy;', '```', '(c)', '```'))
+  (smartypants(c('1/2\n(c)', 'plain')) %==% c('&frac12;\n&copy;', 'plain'))
 })
 
 assert('merge_list() merges named lists, later values override earlier ones', {
@@ -59,7 +58,7 @@ assert('locale_lang() returns a BCP 47 language tag string', {
   lang = locale_lang()
   (is.character(lang))
   # either empty or a valid BCP 47 tag (letters, possibly with a hyphen and region)
-  (nchar(lang) == 0L || grepl('^[a-z]{2,3}(-[A-Z]{2,3})?$', lang))
+  (nchar(lang) == 0L || has_match(lang, '^[a-z]{2,3}(-[A-Z]{2,3})?$'))
 })
 
 assert('sans_p() strips a wrapping <p> tag and trailing newline', {
@@ -81,11 +80,6 @@ assert('str_trim() and trim_blank() trim whitespace', {
   (str_trim('\tx\n') %==% 'x')
   # trim_blank removes blank lines from both ends but keeps inner content
   (trim_blank('\n\n  x\n  \n') %==% '  x')
-})
-
-assert('comma_list() quotes and comma-joins its input', {
-  (comma_list(c('a', 'b', 'c')) %==% '"a", "b", "c"')
-  (comma_list('a') %==% '"a"')
 })
 
 assert('one_string() collapses a vector with a separator', {
@@ -201,22 +195,70 @@ assert('auto_identifier() adds ids to headings and keeps existing ones', {
 
 assert('build_toc() builds a nested TOC from HTML headings', {
   toc = build_toc(c('<h1 id="a">A</h1>', '<h2 id="b">B</h2>'))
-  (grepl('<nav id="TOC">', toc, fixed = TRUE))
-  (grepl('<a href="#a">A</a>', toc, fixed = TRUE))
-  (grepl('<a href="#b">B</a>', toc, fixed = TRUE))
+  (has_match(toc, I('<nav id="TOC">')))
+  (has_match(toc, I('<a href="#a">A</a>')))
+  (has_match(toc, I('<a href="#b">B</a>')))
+  # links in headings are removed to avoid nested <a>
+  toc = build_toc(c('<h1 id="a"><a href="#x">A</a></h1>', '<h2 id="b"><a>B</a> <a id="c" class="k">C</a></h2>'))
+  (has_match(toc, I('<a href="#a">A</a>')))
+  (has_match(toc, I('<a href="#b">B C</a>')))
+  (has_match(toc, !'<a[^>]*><a'))
   # headings marked class="unlisted" are excluded, dropping the TOC below 2 items
   (is.null(build_toc(c('<h1 id="a">A</h1>', '<h2 id="b" class="unlisted">B</h2>'))))
   # n <= 0 disables the TOC
   (is.null(build_toc(c('<h1 id="a">A</h1>', '<h2 id="b">B</h2>'), 0)))
+  # TOC class
+  h = c('<h1 id="a">A</h1>', '<h2 id="b">B</h2>')
+  x = build_toc(h, 3, c('side', 'side-right'))
+  (has_match(x, I('<nav id="TOC" class="side side-right">')))
+})
+
+assert('add_toc() uses side classes only when sidenotes.js is used', {
+  h = c('<h1 id="a">A</h1>', '<h2 id="b">B</h2>')
+  (has_match(add_toc(h, list(toc = TRUE)), I('<nav id="TOC">')))
+  (has_match(add_toc(h, list(toc = TRUE), list(js = '@sidenotes')), '<nav id="TOC" class="side side-left">'))
+  (has_match(add_toc(h, list(toc = list(class = 'side side-right')), list(js = '@sidenotes')), 'class="side side-right"'))
+  x = add_toc(h, list(toc = list(class = 'x')))
+  (has_match(x, I('<nav id="TOC" class="x">')))
+})
+
+assert('add_toc() floats the TOC on the right with @pkgdown-like', {
+  h = c('<h1 id="a">A</h1>', '<h2 id="b">B</h2>')
+  (has_match(add_toc(h, list(toc = TRUE), list(css = '@pkgdown-like')), I('<nav id="TOC" class="side side-right">')))
+  (has_match(add_toc(h, list(toc = TRUE), list(js = '@sidenotes', css = '@pkgdown-like')), I('class="side side-right"')))
+  (has_match(add_toc(h, list(toc = TRUE), list(css = '@default')), I('<nav id="TOC">')))
+  (has_match(add_toc(h, list(toc = list(class = 'x')), list(css = '@pkgdown-like')), I('<nav id="TOC" class="x">')))
 })
 
 assert('number_sections() prefixes hierarchical numbers to HTML headings', {
   x = number_sections(c('<h1>A</h1>', '<h2>B</h2>', '<h1>C</h1>'))
-  (grepl('main-number">1</span> A', x, fixed = TRUE))
-  (grepl('section-number">1.1</span> B', x, fixed = TRUE))
-  (grepl('main-number">2</span> C', x, fixed = TRUE))
+  (has_match(x, I('main-number">1</span> A')))
+  (has_match(x, I('section-number">1.1</span> B')))
+  (has_match(x, I('main-number">2</span> C')))
   # input with no headings is returned unchanged
   (number_sections('<p>no heading</p>') %==% '<p>no heading</p>')
+})
+
+assert('number_sections() numbers parts in Roman numerals, separate from chapters', {
+  x = number_sections(c('<h1 class="part">A</h1>', '<h1>B</h1>', '<h1 class="part">C</h1>', '<h1 class="part unnumbered">D</h1>', '<h1>E</h1>'))
+  (has_match(x, I('section-number">I</span> A')))
+  (has_match(x, I('main-number">1</span> B')))
+  (has_match(x, I('section-number">II</span> C')))
+  (has_match(x, !'section-number">[^<]*</span> D'))
+  (has_match(x, I('main-number">2</span> E')))
+})
+
+assert('number_sections() respects both part and appendix classes', {
+  x = number_sections(c(
+    '<h1>Intro</h1>', '<h1 class="part appendix">Appendix</h1>', '<h1>Details</h1>'
+  ))
+  (has_match(x, I('main-number">1</span> Intro')))
+  (has_match(x, I('section-number">I</span> Appendix')))
+  (has_match(x, I('main-number">A</span> Details')))
+})
+
+assert('auto_identifier() uses prt: for parts', {
+  (auto_identifier('<h1 class="part">Intro</h1>') %==% '<h1 id="prt:intro" class="part">Intro</h1>')
 })
 
 assert('read_jsd_cache() discards the cache saved by a different litedown version', {
@@ -231,4 +273,62 @@ assert('read_jsd_cache() discards the cache saved by a different litedown versio
   (is.null(read_jsd_cache(f)))
   # a stale cache is still acceptable as a fallback
   (read_jsd_cache(f, any = TRUE) %==% info)
+})
+
+assert('merge_meta() appends css/js/header_includes and supports removal', {
+  m = merge_meta(
+    list(css = c('@default', '@site'), title = 'a'),
+    list(css = 'x.css', title = 'b', js = '@a'),
+    list(css = c('-@site', 'y.css'), js = list(`20` = 'z.js'))
+  )
+  (unname(m$css) %==% c('@default', 'x.css', 'y.css'))
+  (m$title %==% 'b')
+  (m$js %==% c('0' = '@a', '20' = 'z.js'))
+  (unname(merge_meta(list(css = 'a'), list(css = '-*', 'b'))$css) %==% character(0))
+  (merge_meta(list(css = 'a'), list(css = NULL))$css %==% NULL)
+  (has_warning(merge_meta(list(css = 'a'), list(css = '-b'))))
+  (merge_meta(list(js = 'a'), list('header-includes' = 'h'))$header_includes %==% 'h')
+})
+
+assert('sort_priority() orders css/js by priority and keeps order within a priority', {
+  x = c('20' = 'l', 'a', '-5' = 'e', 'b')
+  (sort_priority(x) %==% c('e', 'a', 'b', 'l'))
+  (sort_priority(x, c('p', 'q')) %==% c('e', 'a', 'b', 'p', 'q', 'l'))
+  (sort_priority(list(`1.5` = 'x', `2` = c('y', 'z'), 'a')) %==% c('a', 'x', 'y', 'z'))
+  (has_error(sort_priority(c(late = 'x'))))
+})
+
+assert('js_highlight enables prism-lite unless it is FALSE', {
+  x = function(...) mark(
+    c('---', 'title: T', '---', '', '```r', '1', '```'), options = list(...)
+  )
+  (has_match(x(), I('prism-lite')))
+  (has_match(x(js_highlight = FALSE), !'prism'))
+})
+
+assert('number_sections() errors when .part or .appendix is not on the top-level heading', {
+  (has_error(number_sections('<h1>A</h1><h2 class="part">B</h2>')))
+  (has_error(number_sections('<h1>A</h1><h2 class="appendix">B</h2>')))
+})
+
+assert('resolve_dups() drops foo when @foo is present', {
+  (resolve_dups(c('foo', '@foo', 'bar', 'bar')) %==% c('@foo', 'bar'))
+  (resolve_dups(character()) %==% character())
+})
+
+# don't resolve versions of jsdelivr assets via the network
+assert('resolve_files() maps shorthand names to jsdelivr URLs', {
+  # don't resolve versions via the network
+  op = options(litedown.jsd_resolve = FALSE)
+  on.exit(options(op), add = TRUE)
+  (has_match(resolve_files('@tabsets'), I('href="https://cdn.jsdelivr.net/npm/@xiee/utils/css/tabsets.min.css"')))
+  # a version after @
+  (has_match(resolve_files('@tabsets@1.2'), I('href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.2/css/tabsets.min.css"')))
+  # a path
+  (has_match(resolve_files('@npm/foo@3/a.css'), I('href="https://cdn.jsdelivr.net/npm/foo@3/a.css"')))
+  # several files are combined, and a bare name uses the directory of the previous one
+  (has_match(resolve_files('@npm/foo@3/a.css,b.css'), I('href="https://cdn.jsdelivr.net/combine/npm/foo@3/a.css,npm/foo@3/b.css"')))
+  (has_match(resolve_files('@tabsets,callout'), I('/combine/npm/@xiee/utils/css/tabsets.min.css,npm/@xiee/utils/css/callout.min.css"')))
+  # full URLs are kept
+  (has_match(resolve_files('https://x.com/a.css'), I('href="https://x.com/a.css"')))
 })

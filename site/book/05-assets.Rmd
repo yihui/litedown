@@ -20,22 +20,18 @@ meta variables. There are numerous JS libraries and CSS frameworks on the web,
 and you do not have to use the ones mentioned in this chapter. You can also
 write CSS/JS by yourself to enrich your HTML applications.
 
-Remember that the CSS and JS are introduced under the output format `html` in
+Remember that the CSS and JS are introduced via the `css` and `js` fields in
 YAML metadata, e.g.,
 
 ``` yaml
 ---
-output:
-  html:
-    meta:
-      css: ["one.css", "two.css"]
-      js: ["three.js", "four.js"]
+css: ["one.css", "two.css"]
+js: ["three.js", "four.js"]
 ---
 ```
 
-For the sake of brevity, we will omit the full YAML fields in examples
-throughout this chapter but only use the `css` and `js` fields. A file name
-`foo.js` denotes the file under the `js/` directory of the aforementioned
+In examples throughout this chapter, we will show only the `css` and `js`
+fields. A file name `foo.js` denotes the file under the `js/` directory of the aforementioned
 [`lite.js` repository](https://github.com/yihui/lite.js). Similarly, `foo.css`
 is under the `css/` directory.
 
@@ -150,10 +146,7 @@ metadata. Keep `@default` in front of it so that **litedown**'s default look
 stays, and your rules (which come later) override it:
 
 ``` yaml
-output:
-  html:
-    meta:
-      css: ["@default", "my.css"]
+css: ["@default", "my.css"]
 ```
 
 How do you know what to write? Right-click the thing you want to change on the
@@ -229,10 +222,7 @@ nice, such as [Water.css](https://watercss.kognise.dev),
 field. These stylesheets are complete by themselves, so leave out `@default`:
 
 ``` yaml
-output:
-  html:
-    meta:
-      css: ["https://newcss.net/new.min.css"]
+css: ["https://newcss.net/new.min.css"]
 ```
 
 If a stylesheet is on [jsDelivr](https://www.jsdelivr.com), you can use the
@@ -254,11 +244,8 @@ to create interactive tables:
 ```` md
 ---
 title: Display Tables with the JS Library DataTables
-output:
-  html:
-    meta:
-      css: ["@default", "@npm/simple-datatables/dist/style"]
-      js: ["@npm/simple-datatables"]
+css: ["@default", "@npm/simple-datatables/dist/style"]
+js: ["@npm/simple-datatables"]
 ---
 
 ::: {#mtcars-table}
@@ -277,20 +264,16 @@ See @sec:simple-dt for more ways to create this type of table.
 ### Apply the styles to all pages {#sec:global-css}
 
 For a website or a book (@chp:sites), you do not need to repeat the setting in
-every page. Put it in the `output` field of `_litedown.yml` instead, and it will
+every page. Put it in `_litedown.yml` instead, and it will
 apply to all pages. For example, if you have saved your rules in `custom.css` in
 the project folder, this adds them to the default look of the site:
 
 ``` yaml
-output:
-  html:
-    meta:
-      css2: ["custom.css"]
+css: ["custom.css"]
 ```
 
-The field `css2` means "add to the defaults", whereas `css` means "replace the
-defaults". So if you want to use a stylesheet from the web for all pages, use
-`css` as above. See @sec:site-defaults for more details.
+You can also use a stylesheet from the web for all pages in the same way. See
+@sec:site-defaults for more details.
 
 ## Copy buttons {#sec:copy-button}
 
@@ -651,13 +634,30 @@ js: ["@heading-anchor"]
 The anchors in this book are added exactly this way; hover over any heading and
 you will see the anchor symbol appear next to it.
 
+## Color scheme {#sec:color-scheme}
+
+The default CSS follows your operating system's color-scheme preference. To let
+readers switch between color modes themselves, add the `color-scheme` CSS and JS
+assets:
+
+``` yaml
+css: ["@default", "@color-scheme"]
+js: ["@color-scheme"]
+```
+
+The button cycles through automatic, dark, black, and light modes.
+Automatic mode follows the operating system preference, and the selected mode
+is saved in the browser for the next visit. The button appears in the page
+tools when available, or in the upper-right corner otherwise. The default CSS
+is required because the color-scheme stylesheet builds on its color filters.
+
 ## HTML articles {#sec:article}
 
 You can style an HTML page in an article format via the following CSS and JS:
 
 ``` yaml
 css: ["@default", "@article"]
-js: ["@sidenotes", "@appendix"]
+js: ["@sidenotes"]
 ```
 
 The `article.css` is mainly for styling the article frontmatter, body, and side
@@ -666,8 +666,6 @@ content.
 -   The `sidenotes.js` is required only if you want to place certain elements on
     the left or right side, such as the table of contents (TOC), footnotes, and
     sidenotes.
-
--   The `appendix.js` is required only if you have an appendix in the article.
 
 The web version of this book is also based on the article format, so you know
 what an article format looks like when you read the HTML version of the book.
@@ -679,9 +677,9 @@ larger screens, this means there will be extra space in the left/right margin,
 where we can place auxiliary information, such as the TOC and footnotes. On
 smaller screens, the side content will be collapsed into the body.
 
-The article frontmatter, body, and optionally the appendix are placed in
-separate boxes, whose background color is the CSS variable `--article-bg`
-(default: `#fff`; see @sec:css-variables).
+The article frontmatter and body are placed in separate boxes, whose background
+color is the CSS variable `--article-bg` (default: `#fff`; see
+@sec:css-variables).
 
 The default typeface is sans-serif, and you can customize it by supplying an
 external CSS file (via the `css` meta variable) or just embedding CSS in the
@@ -866,7 +864,7 @@ article assets:
 
 ``` yaml
 css: ["@default", "@article", "@book"]
-js: ["@sidenotes", "@appendix"]
+js: ["@sidenotes"]
 ```
 
 The web version of this book is rendered exactly this way. The `book.css`
@@ -1081,7 +1079,8 @@ containers. You can also keep any element in one piece with the CSS property
 
 An element that is not broken moves to the next page if it does not fit. If it
 is taller than a whole page, it gets a page of its own, which is printed over
-several physical pages (see @sec:pages-troubleshooting).
+several physical pages (see @sec:pages-troubleshooting). Figures with captions
+are treated specially (see @sec:pages-floats).
 
 The script also tries to make pages look better:
 
@@ -1098,7 +1097,90 @@ The script also tries to make pages look better:
     either), so that a tiny overflow does not push the last line to a new page
     or make the page scrollable.
 
-### Page layout and styles
+### Floats {#sec:pages-floats}
+
+Like floating environments in LaTeX, a *float* does not leave a big gap at the
+bottom of a page. Floats are figures with captions (a `<figure>` or `.figure`
+that contains a `<figcaption>` or `.caption`) and any element with the class
+`pagesjs-float`, e.g.,
+
+``` html
+<div class="pagesjs-float">...</div>
+```
+
+In Markdown, anything can be made a float with a fenced `Div`
+(@sec:fenced-divs), e.g.,
+
+``` md
+::: pagesjs-float
+Any content, such as a long list or a code block.
+:::
+```
+
+You usually get floats for free: a plot with a caption (the chunk option
+`fig.cap`) is put in a figure environment, which is `.figure` by default (see
+`fig.env` in @sec:option-fig), and the caption is `.caption`. So such plots
+float when necessary, without extra work. Plots without captions are not
+floats, and neither are tables (see below).
+
+A float is never broken. If it does not fit on the rest of the current page, it
+waits for the next page, and the content after it moves up to fill the gap. So
+a float may appear later than where it is written, but floats keep their order,
+and none waits beyond the end of its chapter (in a book) or content root. The
+float stays in its wrappers (e.g., the `.chapter` that contains it), and has the
+class `pagesjs-waited` if it has waited.
+
+Because the content after a float can move before it, a float may be the first
+element on a page, followed by the last piece of an element that was broken on
+the previous page (`fragment-last`, see @sec:pages-styles).
+
+Tables are not floats by default, so they can still be broken between pages. If
+you want a table to float, add the class `pagesjs-float` to its environment via the
+chunk option `tab.env` (see @sec:option-tab), e.g., `tab.env = '.table .pagesjs-float'`.
+
+A float taller than 70% of the page body takes a whole page: nothing else goes
+on that page, and the float is centered vertically (the page has the class
+`page-float`). Use the attribute `data-pages-float-page` of `<body>` to change
+this threshold, which is a percentage of the height of the page body, e.g.,
+
+``` html
+<body data-pages-float-page="60">
+```
+
+A value of `100` means that no float takes a whole page by itself.
+
+### Wide pages {#sec:pages-wide}
+
+A table with many columns or a wide figure may not fit the width of a portrait
+page, even if you make it full-width (@sec:article). Give such an element the
+class `pagesjs-wide`, and it will be put on a landscape page of its own, e.g.,
+
+``` html
+<div class="pagesjs-wide">...</div>
+```
+
+In Markdown, use a fenced `Div` (`::: pagesjs-wide`). The script does not detect
+wide elements by itself, so only the elements that you mark are moved.
+
+A wide element behaves like a float that takes a whole page (@sec:pages-floats):
+it is never broken; if it does not fit on the rest of the current page, it goes
+to a new page, the content after it fills the gap, and it is centered vertically
+on its page. The page has the classes `page-float` and `page-wide`, and it has
+the header, the footer, and a page number as usual. The class `fullwidth` is
+removed from the element if it has one, since the landscape page is already as
+wide as it can be. If the element is taller than the landscape page, it
+overflows (the button for problems below lists it).
+
+The size of a landscape page is that of the paper turned sideways (i.e., the
+values of `--paper-width` and `--paper-height` are swapped on `.page-wide`). When
+you print the page, a CSS named page (`@page wide`) makes the browser print it on
+a landscape sheet, so that the other pages stay in portrait. On the screen, the
+text is never rotated: the landscape page is just a wider sheet than the other
+pages, so readers do not have to turn their heads or screens. In a window that is
+narrower than the sheet, scroll horizontally, as for other pages (pages keep
+their paper size).
+
+### Page layout and styles {#sec:pages-styles}
 
 The paper size and margins are defined by CSS variables, which you can override.
 @fig:pages-layout shows which variable controls which part of a page. Each tab
@@ -1135,16 +1217,17 @@ spacing set by the variables.
 .pd-margins {
   display: grid;
   grid-template-columns: auto 1fr auto;
+  background: color-mix(in srgb, orange 35%, transparent);
   > div { padding: .3em; }
   .pd-mt, .pd-mb { grid-column: 1 / -1; }
   .pd-ml, .pd-mr { writing-mode: vertical-rl; }
   .pd-ml { transform: rotate(180deg); }
 }
-.pd-margins > div:not(.pd-inner), .pd-gap {
-  background: color-mix(in srgb, orange 35%, transparent);
-}
 .pd-gap { padding: .3em; }
-.pd-inner { padding: 0 !important; background: Canvas; }
+.pd-inner {
+  padding: 0 !important;
+  :is(.tab-link, .tab-pane) { background: #fff; }
+}
 .pd-box { padding: .5em; min-height: 3em; text-align: center; }
 .pd-body { min-height: 8em; }
 ```
@@ -1397,7 +1480,7 @@ is its children, stacked like the real DOM tree:
     border-color: color-mix(in srgb, orange 60%, transparent);
   }
   > .tabset > .tab-pane { background: none; }
-  .tab-link.active { background: Canvas; }
+  .tab-link.active { background: #fff; }
   .tab-link { border-color: color-mix(in srgb, orange 60%, transparent); }
   pre { margin: .3em 0 0; }
   pre, code { background: none !important; }
@@ -1509,12 +1592,29 @@ You can also create pages yourself with `<div class="pagesjs-page">`. An empty
 one is a page break (the content after it goes into this page). One that already
 has content is kept as it is, and the content after it starts on a new page.
 
+### Toolbar buttons {#sec:pages-tools}
+
+After the pagination, buttons appear at the top left of the window (they are not
+printed):
+
+-   `☰` opens the table of contents (a copy of the TOC of the document, with
+    page numbers), so that readers can jump to a section at any time. The button
+    is shown if the document has a TOC.
+
+-   `⚠` opens a list of problems, if any: pages that overflow (`page-multiple`),
+    elements with scrollbars whose content is cut off, and elements that cannot
+    be broken (e.g., figures and images) but stick out of the page. Click an item to scroll to the element, which is
+    outlined in red. The button is not shown if there is no problem.
+
+Click the button again, press `Esc`, or click elsewhere to close the panel.
+
 ### Troubleshooting {#sec:pages-troubleshooting}
 
-If an element that cannot be broken is taller than a page, the script cannot
-make it fit, so the page is marked with the class `page-multiple` and printed
-over several physical pages. The number of these pages is estimated for the page
-numbers. If the estimate is wrong, give the right number via the attribute
+Use the button for problems (@sec:pages-tools) to find the pages and elements
+that need your attention. If an element that cannot be broken is taller than a
+page, the script cannot make it fit, so the page is marked with the class
+`page-multiple` and printed over several physical pages. The number of these
+pages is estimated for the page numbers. If the estimate is wrong, give the right number via the attribute
 `data-pages-offset` of the page, e.g.,
 `<div class="pagesjs-page" data-pages-offset="3">`.
 
@@ -1633,11 +1733,11 @@ on an unknown screen), set the CSS variable `--slide-ratio`, e.g.,
 `:root { --slide-ratio: .75; }`.
 
 The alternative theme `snap-clean.css` provides a cleaner, more minimal slide
-style; load it after `snap.css`, e.g., `css: ["@default", "@snap",
-"@snap-clean"]`.
+style; load it after `snap.css`, e.g., `css: ["@default", "@snap", "@snap-clean"]`.
 
-There are more features and caveats than can be covered here. For the full
-guide, see <https://pkg.yihui.org/litedown/examples/045-snap-slides.html>.
+There are more features and caveats than can be covered here. For [the full
+guide](https://pkg.yihui.org/litedown/examples/045-snap-slides.html), see the
+examples page.
 
 ## Right-align a quote footer {#sec:right-quote}
 

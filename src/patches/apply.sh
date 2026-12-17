@@ -25,3 +25,5 @@ apply html-block-code-fence-end.diff
 # Render task list checkboxes without disabled="" (litedown), so they are
 # interactive. litedown-specific (GitHub renders them disabled), not for upstream.
 apply tasklist-no-disable.diff
+# Allow extensions to collect verbatim leaf blocks (used by display math).
+apply math-verbatim-block.diff

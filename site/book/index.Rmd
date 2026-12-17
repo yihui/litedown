@@ -10,7 +10,7 @@ options(width = 80)
 
 # return an example file in fenced Div
 .ex = function(n, ext = '.Rmd', last = NA, verbatim = TRUE) {
-  f = Sys.glob(sprintf('../examples/%03d*', n))
+  f = Sys.glob(sprintf('../../examples/%03d*', n))
   f = f[endsWith(f, ext)]
   if (length(f) != 1) stop('found ', length(f), ' example(s) with number ', n)
   x = xfun::read_utf8(f)
@@ -48,6 +48,13 @@ document.querySelectorAll('pre > code[data-output]').forEach(el => {
   a.href = `https://pkg.yihui.org/litedown/examples/${el.dataset.output}`;
   el.after(a);
 });
+// mark the <pre> of files (labeled by book-litedown.css; faster than :has() when paginating)
+document.querySelectorAll('pre > code[data-file]').forEach(el => {
+  const c = el.parentNode.classList;
+  c.add('file');
+  if (/[.]Rmd$/.test(el.dataset.file)) c.add('example');
+  if (el.hasAttribute('data-source')) c.add('source');
+});
 ```
 
 # Preface {.unnumbered}
@@ -59,6 +66,13 @@ document.querySelectorAll('pre > code[data-output]').forEach(el => {
 > And the world will live as one
 >
 > ---John Lennon, *Imagine*
+:::
+
+::: callout-note
+This book documents the development version of **litedown**, which may be newer
+than the version on CRAN, so some features described here may not be available
+in your installed version. To get the development version, run
+`install.packages("litedown", repos = "https://yihui.r-universe.dev")`.
 :::
 
 Imagine there's no PDF. It's easy if you try. No Word below us. Above us, only
@@ -368,7 +382,7 @@ Just to give you a better idea about the "lightweight", as of today:
 
 Admittedly, pursuing lightweight requires sacrifice in features and quality
 (e.g., my pages.js is far less sophisticated than paged.js), but overall I feel
-the trade-off should be reasonable to those who prefer minimalism. With a 2Mb
+the trade-off should be reasonable to those who prefer minimalism. With a 2 MB
 footprint (the total file size of **litedown** and **xfun**),
 you can:
 

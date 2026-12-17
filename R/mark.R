@@ -25,8 +25,10 @@
 #'   format is detected or provided, the default is HTML.
 #' @param text A character vector as the text input. By default, it is read from
 #'   the `input` file if provided.
-#' @param options Options to be passed to the renderer. See [markdown_options()]
-#'   for details. This argument can take either a character vector of the form
+#' @param options Options to be passed to the renderer, e.g., `"+toc"` to add a
+#'   table of contents. Options can also be set as fields in the YAML metadata
+#'   of the input (which is the recommended way), and this argument takes precedence over YAML. See [markdown_options()] for
+#'   all options. This argument can take either a character vector of the form
 #'   `"+option1 option2-option3"` (use `+` or a space to enable an option, and
 #'   `-` to disable an option), or a list of the form `list(option1 = value1,
 #'   option2 = value2, ...)`. A string `"+option1"` is equivalent to
@@ -35,13 +37,17 @@
 #'   `list(width = 30)`.
 #' @param meta A named list of metadata. Elements in the metadata will be used
 #'   to fill out the template by their names and values, e.g., `list(title =
-#'   ...)` will replace the `$title$` variable in the template. See the Section
-#'   \dQuote{YAML metadata} [in the
-#'   documentation](https://pkg.yihui.org/litedown/book/#sec:yaml-metadata) for supported
-#'   variables.
+#'   ...)` will replace the `$title$` variable in the template. It has an effect
+#'   only when a template is used, i.e., when the output is a full document
+#'   (the input has YAML metadata, or `output` is a file). These variables can
+#'   also be set as fields in YAML, and this argument takes precedence over YAML.
+#'   See the Section \dQuote{YAML metadata} in the documentation (see
+#'   References) for supported variables.
 #' @return The output file path if output is written to a file, otherwise a
 #'   character vector of the rendered output (wrapped in [xfun::raw_string()]
 #'   for clearer printing).
+#' @references The documentation of YAML metadata:
+#'   <https://pkg.yihui.org/litedown/book/#sec:yaml-metadata>
 #' @seealso The spec of GitHub Flavored Markdown:
 #'   <https://github.github.com/gfm/>
 #' @import utils
@@ -56,6 +62,10 @@
 #'
 #' # output to a file
 #' (mark("_Hello_, **World**!", output = tempfile()))
+#'
+#' # options (usually set in YAML instead)
+#' mark(c("# Intro", "", "## Details"), options = "+toc")
+#' mark(c("# Intro", "", "## Details"), options = list(number_sections = TRUE))
 #'
 #' # convert to other formats
 #' mark("Hello _World_!", ".tex")
@@ -72,10 +82,8 @@ mark = function(input, output = NULL, text = NULL, options = NULL, meta = list()
   output = auto_output(input, output, format)
   out_dir = dirname(output_path(input, output) %||% '.')
 
-  # title/author/date can be provided as top-level YAML options
-  meta = merge_list(
+  meta = merge_meta(
     get_option('meta', format),
-    yaml[intersect(names(yaml), top_meta)],
     yaml_field(yaml, format),
     list(generator = I(paste('litedown', packageVersion('litedown')))),
     meta
@@ -131,7 +139,8 @@ mark = function(input, output = NULL, text = NULL, options = NULL, meta = list()
     I(res)
   }
 
-  if (isTRUE(options[['smartypants']])) text = smartypants(text)
+  p = prose_index(text, 'math' %in% options$extensions)  # indices of prose
+  if (isTRUE(options[['smartypants']])) text[p] = smartypants(text[p])
 
   # test if a feature needs to be enabled
   test_feature = function(name, pattern) {
@@ -142,7 +151,6 @@ mark = function(input, output = NULL, text = NULL, options = NULL, meta = list()
   # Whether any LaTeX math is present, to decide whether to load KaTeX/MathJax.
   has_math = FALSE
 
-  p = prose_index(text)  # indices of prose
   # add line breaks before/after fenced Div's to wrap ::: tokens into separate
   # paragraphs or code blocks
   text[p] = sub('^([ >]*:::+ )([^ {]+)$', '\\1{.\\2}', text[p]) # ::: foo -> ::: {.foo}
@@ -187,8 +195,6 @@ mark = function(input, output = NULL, text = NULL, options = NULL, meta = list()
     if (isTRUE(options[['auto_identifiers']])) ret = auto_identifier(ret)
     # number sections
     if (isTRUE(options[['number_sections']])) ret = number_sections(ret)
-    # build table of contents
-    ret = add_toc(ret, options)
     # a raw LaTeX/TeX math environment (```{=latex} \begin{...} ... ```) is
     # rendered as math in HTML by the C 'rawblock' extension regardless of the
     # 'latex_math' option, so it must load a math library even when math is off.
@@ -204,10 +210,16 @@ mark = function(input, output = NULL, text = NULL, options = NULL, meta = list()
     # is literal text, not math, and looks identical to real math. pkg_manual()
     # emits the same delimiters (\(...\), <p>$$...$$</p>) and runs with math
     # enabled by default, so it is covered too. Code blocks/spans are stripped
-    # first because a math library ignores <code>/<pre> (a literal \( or $$
+    # first because a math library ignores these elements (a literal \( or $$
     # inside code is not rendered as math, so it must not trigger loading it).
+    # Strip script/style elements first: their contents may contain literal
+    # strings that look like HTML tags.
     if (!has_math && 'math' %in% options$extensions) {
-      r0 = gsub('(?s)<(pre|code)[ >].*?</\\1>', '', ret, perl = TRUE)
+      r0 = gsub(
+        '(?si)<(script|style)[ >].*?</\\1\\s*>', '', ret, perl = TRUE
+      )
+      r0 = gsub('(?si)<pre[ >].*?</pre\\s*>', '', r0, perl = TRUE)
+      r0 = gsub('(?si)<code[ >].*?</code\\s*>', '', r0, perl = TRUE)
       has_math = length(r0) && (
         grepl('\\(', r0, fixed = TRUE) || grepl('$$', r0, fixed = TRUE) ||
         grepl('\\begin{', r0, fixed = TRUE)
@@ -240,6 +252,10 @@ mark = function(input, output = NULL, text = NULL, options = NULL, meta = list()
     ret = in_dir(out_dir, add_citation(ret, bib, format))
     if (format == 'latex') meta = bib_meta(meta, bib, pkg_cite)
   }
+
+  # build TOC last, so citations/cross-references in headings are resolved
+  if (format == 'html')
+    ret = add_toc(ret, options, meta)
 
   # convert some meta variables in case they use Markdown syntax
   if (is.character(template)) for (i in top_meta) if (meta_len <- length(meta[[i]])) {
@@ -333,10 +349,10 @@ build_output = function(format, options, template, meta, ...) {
       'plain-title' = I(str_trim(markdown_text(meta[['title']])))
     )
     for (i in setdiff(names(defaults), names(meta))) meta[[i]] = defaults[[i]]
-    # special handling for css/js "files" that have no extensions
+    # special handling for css/js "files" that have no extensions; the js/css
+    # added for math/highlighting etc. (acc_var) have the priority lib_priority
     for (i in c('css', 'js')) {
-      i2 = paste0(i, '2')  # treat css2/js2 as global base (e.g. for sites)
-      meta[[i]] = resolve_files(c(meta[[i2]], meta[[i]], acc_var(i)), i)
+      meta[[i]] = resolve_files(sort_priority(meta[[i]], acc_var(i)), i)
     }
   }
   sub_vars(tpl, meta, ...)
@@ -354,7 +370,6 @@ sub_vars = function(tpl, meta, ...) {
   tpl
 }
 
-top_meta = c('title', 'subtitle', 'author', 'date', 'abstract')
 tag_meta = c('h1', 'h2', 'h2', 'h3', '')
 names(tag_meta) = top_meta
 cmd_meta = c(sprintf('\\%s{%%s}', top_meta[-5]), '\\begin{abstract}\n%s\\end{abstract}')
