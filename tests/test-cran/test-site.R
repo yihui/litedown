@@ -382,10 +382,8 @@ assert('the edit link is in the site nav only if the page has a source file', {
   )
   # the page doesn't exist under the site dir, and its path has a `..` that
   # must be resolved via the existing dir `sub`
-  # TODO: drop the version check once xfun 0.62.17 is on CRAN
   set_nav(file.path(d, 'sub', '..', 'examples/a.Rmd'))
-  if (packageVersion('xfun') >= '0.62.17')
-    (has_match(getOption('litedown.html.meta')$include_before, 'title="Edit this page"'))
+  (has_match(getOption('litedown.html.meta')$include_before, 'title="Edit this page"'))
   set_nav(file.path(d, 'index.Rmd'))
   (has_match(getOption('litedown.html.meta')$include_before, !'Edit this page'))
   (has_match(getOption('litedown.html.meta')$include_before, 'site-tools'))

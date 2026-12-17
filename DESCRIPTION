@@ -23,7 +23,7 @@ Description: Render R Markdown to Markdown (without using 'knitr'), and Markdown
 Depends: R (>= 3.2.0)
 Imports:
     utils,
-    xfun (>= 0.62)
+    xfun (>= 0.64)
 Suggests:
     rbibutils,
     rstudioapi,

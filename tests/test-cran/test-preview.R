@@ -259,8 +259,7 @@ assert('dir_page() shows relative-time data, and dims files starting with _', {
   (has_match(p, 'class="listing-tools"'))
 })
 
-# TODO: remove the condition after requiring xfun >= 0.62.8 (`src` in record())
-if ('src' %in% names(formals(xfun::record))) assert('catch_page() links tracebacks to source lines of code chunks in fuse()', {
+assert('catch_page() links tracebacks to source lines of code chunks in fuse()', {
   rmd = tempfile(fileext = '.Rmd')
   on.exit(unlink(rmd), add = TRUE)
   # fuse() the file and return the traceback as (call, link text) pairs

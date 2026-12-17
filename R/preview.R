@@ -214,7 +214,7 @@ chunk_step = function() {
   # and `expr` in its frame is the expression being evaluated
   for (j in rev(seq_len(sys.nframe()))) {
     if (!identical(sys.function(j), xfun::record)) next
-    # TODO: no source references with xfun < 0.62.8; remove this check later
+    # xfun::record() has no source references when called without a source file
     if (is.null(r <- attr(get0('expr', sys.frame(j), inherits = FALSE), 'srcref'))) return()
     s = step_info(trimws(as.character(r[[1]])[1]), r[[1]])
     return(if (!is.null(s$file)) s)
