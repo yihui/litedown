@@ -645,7 +645,7 @@ css: ["@default", "@color-scheme"]
 js: ["@color-scheme"]
 ```
 
-The button cycles through automatic, dark, pure black, and light modes.
+The button cycles through automatic, dark, black, and light modes.
 Automatic mode follows the operating system preference, and the selected mode
 is saved in the browser for the next visit. The button appears in the page
 tools when available, or in the upper-right corner otherwise. The default CSS

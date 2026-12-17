@@ -4,9 +4,12 @@
   --border-color: #eee;
   --rule-color: #666;
   --invert-filter: none;
-  --revert-filter: none;
-  --dark-invert-filter: invert(1) hue-rotate(180deg) contrast(.9);
-  --dark-revert-filter: contrast(1.1111) hue-rotate(180deg) invert(1);
+  --dark-invert-filter: invert(1) hue-rotate(180deg);
+  --dark-text: #1f1f1f;
+  --dark-border: #ddd;
+  --dark-page-bg: #ededed;
+  --page-bg: #fff;
+  background: var(--page-bg);
 }
 body {
   font-family: sans-serif;
@@ -104,14 +107,15 @@ iframe { border: none; width: 100%; min-height: 25em; }
   opacity: 0.6;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:where(:not([data-theme])) {
      --invert-filter: var(--dark-invert-filter);
-     --revert-filter: var(--dark-revert-filter);
+     color: var(--dark-text);
+     --border-color: var(--dark-border);
+     --page-bg: var(--dark-page-bg);
   }
 }
 @media screen {
-  html { filter: var(--invert-filter); }
-  img, video, iframe, .no-invert { filter: var(--revert-filter); }
+  html, img, video, iframe, .no-invert { filter: var(--invert-filter); }
 }
 @media print {
   body { max-width: 100%; }
