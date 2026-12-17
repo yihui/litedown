@@ -94,12 +94,11 @@ markdown_code_tokens = function(
 list_extensions = function() .Call(R_list_extensions)
 
 # Indices of the "prose" elements of a character vector (one element per line):
-# those not inside a code block. Backed by a single cmark parse in C (exact
-# block structure, including indented code and unbalanced fences), replacing the
-# fragile/slow regex in xfun::prose_index().
-prose_index = function(text) {
+# those not inside a code block or an optionally protected math block. Backed
+# by a single cmark parse in C, replacing xfun::prose_index().
+prose_index = function(text, math = FALSE) {
   if (length(text) == 0) return(integer())
-  .Call(R_prose_lines, enc2utf8(as.character(text)))
+  .Call(R_prose_lines, enc2utf8(as.character(text)), math)
 }
 
 get_extensions = function(x) {

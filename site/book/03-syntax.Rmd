@@ -257,19 +257,20 @@ x &\text{if } x \geq 0 \\
 -x &\text{if } x < 0
 \end{cases}$$
 
-For expressions in pairs of single or double dollar signs to be recognized as
-LaTeX math, there must be no spaces after the opening dollar sign, or before the
-closing dollar sign. The math expression should either start from the very
-beginning of a line, or have a space or `(` before the opening dollar sign.
+For inline expressions in pairs of single or double dollar signs, there must be
+no spaces after the opening dollar sign, or before the closing dollar sign. The
+math expression should either start from the very beginning of a line, or have a
+space or `(` before the opening dollar sign.
 
 -   For a pair of single dollar signs, they must be on the same line in the
     text, and the closing dollar sign should not be followed by a number (to
     avoid detecting math mistakenly from text like "a \$5 bill and a \$10
     bill"). The inner math expression should not be wrapped in backticks.
 
--   For `$$ $$` expressions, they can span over multiple lines, in which case
-    the closing `$$` must have at least one non-space character before it, and
-    no spaces after it.
+-   A multiline display expression can start with `$$` at the beginning of a
+    line and end with `$$` at the end of a later line. The delimiters may be on
+    lines of their own. Its contents are preserved. Like a fenced code block, an
+    unclosed display continues to the end of its container.
 
 Valid examples:
 
@@ -284,6 +285,10 @@ $$x + y$$
 text $$x + y$$ text
 $$x +
   y$$
+$$
+  x
+  - y
+$$
 ```
 
 Invalid examples:
@@ -295,11 +300,6 @@ text $x + y$10 text  <- number after closing `$`
 $x +
 y$  <- multi-line `$ $` expressions
 $`x + y`$  <- expression wrapped in backticks
-
-$$x +
-  y
-$$
-^- lack of non-space character before closing `$$`
 ```
 
 LaTeX math environments are also supported, e.g., below are an `align`
@@ -444,6 +444,9 @@ Most attributes in `{}` are ignored for LaTeX output except for:
 -   The `.unnumbered` attribute, which will make a heading unnumbered, e.g.,
     `# Hello {.unnumbered}` will be converted to `\section*{Hello}`.
 
+-   The `.part` attribute on a level-one heading, which groups the chapters that
+    follow it, e.g., `# Foundations {.part}` will be converted to `\part{Foundations}`.
+
 -   The `.appendix` attribute on a heading, which will start the appendix, e.g.,
     `# Appendix {.appendix}` will be converted to `\appendix`.
 
@@ -457,6 +460,33 @@ When a top-level heading has the attribute `.appendix`, the rest of the document
 will be treated as the appendix. If section numbering is enabled
 (@sec:number-sections), the appendix section headings will be numbered
 differently.
+
+### Parts {#sec:parts}
+
+A level-one heading with the attribute `.part` starts a part, which groups the
+chapters that follow it until the next part, e.g.,
+
+``` md
+# Foundations {.part}
+
+Optional intro to the part.
+
+# Basics
+
+# Concepts
+
+# Advanced {.part}
+
+# Techniques
+
+# Case studies
+```
+
+Parts are numbered with Roman numerals (I, II, ...) separately from chapters, so
+chapter numbers continue across parts. Add `.unnumbered` to leave a part
+unnumbered, e.g., `# Preface {.part .unnumbered}`. In LaTeX output, a part is
+converted to `\part{}` (or `\part*{}`). A part can be referred to via its ID
+(`@prt:foundations`) like other sections (@sec:cross-references).
 
 ### Fenced `Div`s {#sec:fenced-divs}
 

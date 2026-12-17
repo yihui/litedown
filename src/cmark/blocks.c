@@ -1153,7 +1153,8 @@ static void open_new_blocks(cmark_parser *parser, cmark_node **container,
   size_t depth = 0;
 
   while (cont_type != CMARK_NODE_CODE_BLOCK &&
-         cont_type != CMARK_NODE_HTML_BLOCK) {
+         cont_type != CMARK_NODE_HTML_BLOCK &&
+         !((*container)->flags & CMARK_NODE__VERBATIM)) {
     depth++;
     S_find_first_nonspace(parser, input);
     indented = parser->indent >= CODE_INDENT;
@@ -1347,7 +1348,8 @@ static void open_new_blocks(cmark_parser *parser, cmark_node **container,
       }
     }
 
-    if (accepts_lines(S_type(*container))) {
+    if (accepts_lines(S_type(*container)) ||
+        ((*container)->flags & CMARK_NODE__VERBATIM)) {
       // if it's a line container, it can't contain other containers
       break;
     }
@@ -1406,7 +1408,8 @@ static void add_text_to_container(cmark_parser *parser, cmark_node *container,
       assert(parser->current != NULL);
     }
 
-    if (S_type(container) == CMARK_NODE_CODE_BLOCK) {
+    if (S_type(container) == CMARK_NODE_CODE_BLOCK ||
+        (container->flags & CMARK_NODE__VERBATIM)) {
       add_line(container, input, parser);
     } else if (S_type(container) == CMARK_NODE_HTML_BLOCK) {
       add_line(container, input, parser);

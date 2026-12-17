@@ -502,10 +502,11 @@ if (has_rd && system.file('site', package = pkg) != '')
     file.copy(system.file('DESCRIPTION', package = pkg), d)
     write_utf8(c(
       'site:', '  full_manual: true',
-      '  exclude: [manual.Rmd, code.Rmd, news.Rmd, articles.Rmd, examples.Rmd]'
+      '  exclude: [index.Rmd, manual.Rmd, code.Rmd, news.Rmd, articles.Rmd, examples.Rmd]'
     ), file.path(s, '_litedown.yml'))
-    write_utf8('# Site', file.path(s, 'index.Rmd'))
+    write_utf8('# Site', file.path(s, 'index.md'))
     write_utf8(c(
+      'book:', '  chapter_after: ""',  # the `book` field marks a project
       'output:', '  html:', '    options:', '      embed_resources: false'
     ), file.path(d, 'book/_litedown.yml'))
     write_utf8(c(
@@ -517,6 +518,34 @@ if (has_rd && system.file('site', package = pkg) != '')
     h = read_utf8(file.path(s, 'book/index.html'))
     (has_match(h, I('id="sec:man-get_context"')))
     (has_match(h, !I('href="manual/get-context.html"')))
+  })
+
+if (has_rd && system.file('site', package = pkg) != '')
+  assert('pkg_site() run from the package root builds a book under site/', {
+    d = tempfile()
+    on.exit(unlink(d, recursive = TRUE), add = TRUE)
+    dir_create(s <- file.path(d, 'site', 'book'))
+    s = dirname(s)
+    file.copy(system.file('DESCRIPTION', package = pkg), d)
+    write_utf8(c(
+      'site:', '  exclude: [manual.Rmd, code.Rmd, news.Rmd, articles.Rmd, examples.Rmd]'
+    ), file.path(s, '_litedown.yml'))
+    # a page whose code runs in the dir of the page
+    write_utf8(c('# Site', '', '```{r}', 'file.exists("index.Rmd")', '```'), file.path(s, 'index.Rmd'))
+    write_utf8(c(
+      'book:', '  chapter_after: "Source: `$input$`"'
+    ), file.path(s, 'book/_litedown.yml'))
+    # YAML makes the book a full HTML page
+    write_utf8(c('---', 'title: Book', '---', '', '# Book'), file.path(s, 'book/index.md'))
+    res = in_dir(d, pkg_site(structure(pkg, path = d), output = 'site'))
+    (has_match(read_utf8(file.path(s, 'index.html')), I('[1] TRUE')))
+    (has_match(read_utf8(file.path(s, 'book/index.html')), I('<code>site/book/index.md</code>')))
+    (file_exists(file.path(d, res)))
+    # the book links function calls via the index of the parent site
+    (file_exists(file.path(s, 'function-index.json')))
+    (has_match(read_utf8(file.path(s, 'book/index.html')), I(
+      '<meta name="function-index" content="../function-index.json">'
+    )))
   })
 
 # the site template is under inst/, which may not be installed for tests
@@ -557,4 +586,29 @@ assert('github_link() uses the env var set by pkg_site() for the site package', 
   vars = xfun::set_envvar(c(R_LITEDOWN_PKG = d, R_LITEDOWN_GITHUB = 'https://github.com/a/b/'))
   on.exit(xfun::set_envvar(vars), add = TRUE)
   (github_link(d) %==% 'https://github.com/a/b/')  # no DESCRIPTION needed
+})
+
+assert('run_examples() renders output of external record_print() methods', {
+  # a class like lt::lt(), whose print() only has side effects (e.g., a viewer)
+  genv = globalenv()
+  # methods must live outside litedown (testit evaluates code in its namespace)
+  def = function(name, f) assign(name, `environment<-`(f, genv), genv)
+  def('record_print.ext_tbl', function(x, ...)
+    xfun::new_record('<b>hi</b>', 'asis'))
+  def('print.ext_tbl', function(x, ...) invisible(x))
+  on.exit(rm(
+    list = c('record_print.ext_tbl', 'print.ext_tbl'), envir = genv
+  ), add = TRUE)
+  html = paste0(
+    '<h3>Examples</h3><pre><code>x = structure(1, class = "ext_tbl")\n',
+    'print(x)\nprint(1:2)\nx</code></pre>'
+  )
+  res = run_examples(html, list(print = example_print, dev.path = 'tmp/'), 'a')
+  # explicit print() and auto-print both give HTML, unescaped
+  (length(gregexpr('<b>hi</b>', res, fixed = TRUE)[[1]]) %==% 2L)
+  # other values are still printed as text
+  (has_match(res, I('#> [1] 1 2')))
+  # only methods from packages other than xfun and litedown count
+  (has_ext_print(structure(1, class = 'ext_tbl')))
+  (!has_ext_print(data.frame()))
 })

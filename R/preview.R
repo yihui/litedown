@@ -11,10 +11,13 @@
 #'   be automatically updated upon modification of local files used by the page
 #'   (e.g., the Markdown file or external CSS/JS/image files). If disabled, you
 #'   can manually refresh the page to fully re-render it.
+#' @param navigate An optional function taking a file path and line number,
+#'   called when a source line is opened from the preview. By default, the
+#'   source is opened in an external editor.
 #' @param ... Other arguments to be passed to [xfun::new_app()].
 #' @return A URL (invisibly) for the preview.
 #' @export
-roam = function(dir = '.', live = TRUE, ...) in_dir(dir, {
+roam = function(dir = '.', live = TRUE, ..., navigate = NULL) in_dir(dir, {
   # a proxy server to return files under inst/resources/
   s = new_app('.litedown', function(path, ...) {
     file_raw(pkg_file('resources', path))
@@ -54,10 +57,7 @@ roam = function(dir = '.', live = TRUE, ...) in_dir(dir, {
     # a heartbeat, so the browser can tell if the server is alive
     if (type == 'ping') return(list(payload = ''))
     if (type == 'open') {
-      xfun:::open_path(
-        query[['path']] %||% path, !dir.exists(path) && is_text_file(file = path),
-        as.integer(query[['line']]) %|% -1L
-      )
+      roam_open(path, query, navigate)
       return(list(payload = 'done'))
     }
     # preview the YAML of a new file with selected features
@@ -115,6 +115,7 @@ roam = function(dir = '.', live = TRUE, ...) in_dir(dir, {
       }
       return(list(payload = resp))
     }
+    if (live) check_time(path)
     # show errors on a page (instead of a plain-text error) so that the page
     # keeps being live and recovers once the error is fixed
     res = catch_page(
@@ -138,6 +139,14 @@ roam = function(dir = '.', live = TRUE, ...) in_dir(dir, {
     res
   }, ...)
 })
+
+roam_open = function(path, query, navigate) {
+  file = query[['path']] %||% path
+  line = as.integer(query[['line']]) %|% -1L
+  if (is.null(navigate)) {
+    xfun:::open_path(file, !dir.exists(path) && is_text_file(file = path), line)
+  } else navigate(file, line)
+}
 
 # get the value of a request header (case-insensitive); '' if not found
 req_header = function(headers, name) {
@@ -280,11 +289,14 @@ dir_page = function(dir = '.') {
   # order first by folder, then by .Rmd/.R, and other files go to the end
   boxes = lapply(files[i1][order(grepl('^[_.]', basename(files[i1])))], function(f) {
     b = basename(f)
+    book_idx = is_book_index(f)
     txt = readLines(f, n = 10, encoding = 'UTF-8', warn = FALSE)
     fenced_div(c(
       fenced_div(c(
         p_link(b, a = NULL), info(f, b),
-        p_link(b, '.run', 2, 'title="Run in memory"')
+        p_link(b, '.run', 2, 'title="Run in memory"'),
+        # the book index can also be run as the whole book
+        if (book_idx) p_link(b, '.run1', 3)
       ), '.caption .name'),
       fenced_block(txt)
     ), c('.box', muted(f)))
@@ -341,9 +353,11 @@ is_lite_ext = function(ext = file_ext(file), file) tolower(ext) %in% lite_exts
 
 # render the path to HTML if possible
 file_resp = function(x, preview) {
-  raw = preview == '0'  # 0: send raw response; 1: render verbatim; 2: fuse()/mark()
+  # 0: send raw response; 1: render verbatim; 2: fuse()/mark(); 3: same as 2
+  # but render the whole book if the file is the index of a book
+  raw = preview == '0'
   ext = if (raw) '' else tolower(file_ext(x))
-  if (preview == '2' && is_lite_ext(ext)) {
+  if (preview %in% c('2', '3') && is_lite_ext(ext)) {
     # to clean up the __files/ dir if requested (via options()) and the dir
     # didn't exist before
     if (getOption('litedown.roam.cleanup', FALSE)) {
@@ -358,7 +372,10 @@ file_resp = function(x, preview) {
       info$type,
       book = {
         store_book(info$root, x, info$index)
-        fuse_book(if (info$index) info$root else x, full_output, globalenv())
+        fuse_book(
+          if (info$index && preview == '3') info$root else x, full_output,
+          globalenv()
+        )
       },
       site = fuse_site(x),
       if (ext == 'md') mark_full(x) else fuse(x, full_output, envir = globalenv())
@@ -376,6 +393,9 @@ file_resp = function(x, preview) {
   }
 }
 
+# is the file the index of a book?
+is_book_index = function(x) is_index(x) && with(proj_info(x), type == 'book' && index)
+
 # store book dir for books to resolve number_refs() because the book may be
 # partially rendered (in which case we can't resolve refs to other chapters)
 store_book = function(dir, x, index = FALSE) {
@@ -389,8 +409,9 @@ store_book = function(dir, x, index = FALSE) {
 
 # detect project type for a directory (_litedown.yml may be in an upper-level dir)
 proj_info = function(x, d = dirname(x)) {
-  while (length(yaml <- yml_config(d)) == 0) {
-    if (same_path(d, d2 <- file.path(d, '..'))) break
+  repeat {
+    d = normalize_path(d)
+    if (length(yaml <- yml_config(d)) || identical(d2 <- dirname(d), d)) break
     d = d2
   }
   # use the field 'type' if provided, otherwise look for 'book' or 'site'
@@ -404,7 +425,7 @@ proj_info = function(x, d = dirname(x)) {
   }
   list(
     type = type, root = root, yaml = yaml,
-    index = !is.na(root) && is_index(x) && same_path(x, file.path(root, basename(x)))
+    index = !is.na(root) && is_index(x) && same_path(dirname(x), root)
   )
 }
 
@@ -435,11 +456,17 @@ dir_title = function(f, preview = '1') {
     d = if (file_exists(f)) dirname(f) else f
     d = if (d == '.') character() else unlist(strsplit(d, '/'))
     b = basename(f)
+    run_btn = function(n) btn(
+      if (n == '3') '.run1' else '.run',
+      sprintf('%s?preview=%s', b, n),
+      if (n == '2') 'title="Run"'
+    )
+    run = setdiff(if (is_book_index(f)) c('2', '3') else '2', preview)
     c(
       sprintf('[%s/](%s)', c('.', d), c(rev(strrep('../', seq_along(d))), './')),
       if (file_exists(f)) b, if (is_lite_ext(file = f)) c(
-        btn('.save'), if (preview != '2')
-          btn('.run', sprintf('%s?preview=2', b), 'title="Run"')
+        btn('.save'),
+        vapply(run, run_btn, '')
       ) else if (is_html_file(f))
         btn('.run', b, 'title="View the HTML page"'),
       if (file_exists(f) && is_text_file(file = f)) btn('.open')
@@ -465,9 +492,12 @@ btn = function(t, u = '#', a = character()) {
   sprintf(' [%s](<%s>)%s ', t, u, a)
 }
 
-.icons = c(.open = '&#9998;', .run = '&#9658;', .save = '&#8623;')
+.icons = c(
+  .open = '&#9998;', .run = '&#9658;', .run1 = '&#9197;&#65038;', .save = '&#8623;'
+)
 .titles = c(
   .open = 'Open in editor', .run = 'Run in memory and preview',
+  .run1 = 'Run the whole book in memory and preview',
   .save = 'Render to disk in a fresh R session'
 )
 

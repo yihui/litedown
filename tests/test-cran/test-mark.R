@@ -66,6 +66,39 @@ assert('mark() protects math bodies from Markdown interpretation (yihui/litedown
   (mark2('$f[x]$', 'html') %==% '<p>\\(f[x]\\)</p>')
 })
 
+assert('display math blocks preserve Markdown-like lines and indentation', {
+  math = c('$$', 'x', '- y', '+ z', '* w', '    + q', '', '    r', '$$')
+  body = paste(math, collapse = '\n')
+  (mark2(math, 'html') %==% paste0('<p>', body, '</p>'))
+  (mark2(math, 'latex') %==% body)
+  (mark2(c('$$x', '- y$$', '', 'After.'), 'html') %==%
+     '<p>$$x\n- y$$</p>\n<p>After.</p>')
+  (mark2(c('$$x$$ followed by text', '', 'After.'), 'html') %==%
+     '<p>$$x$$ followed by text</p>\n<p>After.</p>')
+  (mark2(c('$$', '@fig:test', '::: foo', '$$'), 'html') %==%
+     '<p>$$\n@fig:test\n::: foo\n$$</p>')
+  (mark2(c('$$', '1/2', '$$'), 'html', options = '+smartypants') %==%
+     '<p>$$\n1/2\n$$</p>')
+  x = c('1/2', '', '$$', '1/2', '$$', '', '```', '1/2', '```')
+  out = mark2(x, 'html', options = '+smartypants')
+  (has_match(out, I(mark2('1/2', 'html', options = '+smartypants'))))
+  (has_match(out, I('<p>$$\n1/2\n$$</p>')))
+  (has_match(out, I('<pre><code>1/2\n</code></pre>')))
+  (mark2(c('Before', '$$', 'a & b < c', '$$', 'After'), 'html') %==%
+     '<p>Before</p>\n<p>$$\na &amp; b &lt; c\n$$</p>\n<p>After</p>')
+  (mark2(c('Before', '$$', 'x', '$$', 'After'), 'latex') %==%
+     'Before\n\n$$\nx\n$$\n\nAfter')
+  (mark2(c('$$', 'x', '', '- y'), 'html') %==%
+     '<p>$$\nx\n\n- y\n</p>')
+  (has_match(mark2(c('> $$', '> x', '> - y', '> $$'), 'html'),
+             I('<p>$$\nx\n- y\n$$</p>')))
+  (has_match(mark2(c('- item', '', '  $$', '  x', '  - y', '  $$'), 'html'),
+             I('<p>$$\nx\n- y\n$$</p>')))
+  (has_match(mark2(c('```', '$$', '- y', '$$', '```'), 'html'),
+             I('<pre><code>$$\n- y\n$$\n</code></pre>')))
+  (has_match(mark2(math, 'html', options = '-latex_math'), I('<ul>')))
+})
+
 assert('mark() renders LaTeX environments verbatim via the C extension', {
   env = c('\\begin{align}', 'a_1 & = b\\\\', 'c & = d', '\\end{align}')
   # HTML: wrapped in <p>, backslashes preserved (incl. \\), only &<> escaped
@@ -77,6 +110,11 @@ assert('mark() renders LaTeX environments verbatim via the C extension', {
   l = mark(env, 'latex')
   (has_match(l, I('\\begin{align}')))
   (has_match(l, I('a_1 & = b\\\\')))
+})
+
+assert('.part headings become \\part in LaTeX, with * if unnumbered', {
+  (mark2('# Foundations {.part}\n\n# Basics', 'latex') %==% '\\part{Foundations}\n\n\\section{Basics}')
+  (mark2('# Preface {.part .unnumbered}', 'latex') %==% '\\part*{Preface}')
 })
 
 assert('mark() disables math when the latex_math option is off', {
@@ -93,7 +131,18 @@ assert('mark() loads a math library only when math is actually rendered', {
   # real math -> load
   (has_katex('a $x$ b'))
   (has_katex(c('d:', '', '$$x + y$$')))
+  (has_katex(c('$$', 'x', '- y', '    + z', '$$')))
   (has_katex(c('\\begin{align}', 'a &= b', '\\end{align}')))
+  # A literal <pre> in raw HTML must not hide math before a code block.
+  (has_katex(c(
+    '```{=html}', "<script>const tag = '<pre>';</script>", '```', '',
+    '$$x + y$$', '', '```', 'code', '```'
+  )))
+  (has_katex(c(
+    '```{=html}',
+    "<script>const tag = '<code>$$not math$$</code>';</script>",
+    '```', '', '$$x + y$$'
+  )))
   # false positives that must NOT load a math library
   (!has_katex('inline code `$x$` here'))       # $ inside inline code
   (!has_katex('it costs $5 and $6 total'))      # currency
@@ -221,11 +270,11 @@ assert('mark() renders a raw LaTeX math environment as math in HTML too', {
   (!has_katex(c('```{=latex}', '\\textbf{x}', '```')))
 })
 
-assert('mark() uses <embed> instead of <img> for PDF files in HTML output', {
+assert('mark() uses <iframe> instead of <img> for PDF files in HTML output', {
   (mark2('![](a.pdf)') %==%
-     '<p><embed src="a.pdf" type="application/pdf" aria-label="" /></p>')
+     '<p><iframe src="a.pdf" title="" loading="lazy"></iframe></p>')
   (mark2('![cap](b.PDF#page=2){.c}') %==%
-     '<p><embed src="b.PDF#page=2" type="application/pdf" aria-label="cap" class="c" /></p>')
+     '<p><iframe src="b.PDF#page=2" title="cap" class="c" loading="lazy"></iframe></p>')
   (mark2('![x](a.pdfx)') %==% '<p><img src="a.pdfx" alt="x" /></p>')
 })
 
@@ -235,13 +284,14 @@ assert('embed_resources() drops ?query/#hash only if the bare path exists', {
   grDevices::pdf('a.pdf'); plot.new(); invisible(dev.off())
   o = list(embed_resources = 'local', embed_cleanup = FALSE)
   b64 = function(x) has_match(embed_resources(x, o), 'data:application/pdf;base64,')
-  (b64('<embed src="a.pdf#page=2" />'))
-  (b64('<embed src="a.pdf?v=1" />'))
-  # raw HTML tag without the self-closing slash
-  (b64('<embed src="a.pdf" type="application/pdf" height="400">'))
-  (has_match(embed_resources('<embed src="a.pdf?v=1#page=2" />', o), '#page=2"'))
-  (has_match(embed_resources('<embed src="a.pdf?v=1#page=2" />', o), !'v=1'))
-  (has_warning(embed_resources('<embed src="b.pdf#page=2" />', o)))
+  (b64('<iframe src="a.pdf#page=2"></iframe>'))
+  (b64('<iframe src="a.pdf?v=1"></iframe>'))
+  # raw HTML tag with extra attributes
+  (b64('<iframe src="a.pdf" title="x" height="400"></iframe>'))
+  x = embed_resources('<iframe src="a.pdf?v=1#page=2"></iframe>', o)
+  (has_match(x, '#page=2"'))
+  (has_match(x, !'v=1'))
+  (has_warning(embed_resources('<iframe src="b.pdf#page=2"></iframe>', o)))
 })
 
 assert('the HTML template uses semantic elements for frontmatter, body, and TOC', {

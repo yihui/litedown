@@ -125,6 +125,7 @@ assert('prose_index() returns the lines that are not inside a code block', {
   # edge cases
   (prose_index(character(0)) %==% integer(0))
   (prose_index(c('```', 'x', '```')) %==% integer(0))
+  (prose_index(c('a', '$$', '- x', '$$', 'b'), TRUE) %==% c(1L, 5L))
   # an element carrying an embedded newline still maps to a single index
   (prose_index(c('a\nb', '```', 'x', '```')) %==% 1L)
 })

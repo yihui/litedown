@@ -6,7 +6,10 @@ body > .nav-path {
   order: -1;
 }
 @media screen {
-  body:not(.pagesjs) > .nav-path {
+  .slide-mode > .nav-path {
+    scroll-snap-align: start;
+  }
+  body:not(.pagesjs):not(.slide-mode) > .nav-path {
     position: sticky;
     top: 0;
     z-index: 10;
@@ -171,6 +174,9 @@ body.waiting {
 }
 @media (prefers-color-scheme: dark) {
   .litedown-dialog { color: initial; }
+}
+.pagesjs [data-source] > .buttons {
+  display: none;
 }
 @media screen {
   .pagesjs > .nav-path {

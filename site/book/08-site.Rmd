@@ -159,11 +159,21 @@ The `rebuild` option controls when a page should be rebuilt:
     `"outdated"` (which is equivalent to `0`), useful to avoid rebuilding pages
     for tiny modification-time differences.
 
-The `standalone` option takes a character vector of filename patterns (supporting
-wildcards like `*` and `?`). Files matching any pattern will be built with a
+The `standalone` option takes a character vector of patterns (supporting
+wildcards like `*` and `?`) matched against filenames and paths relative to the
+site root. For example, `slides/*` matches all files under `slides/`, including
+files in its subdirectories. Files matching any pattern will be built with a
 plain `fuse()` call without site-level CSS, JS, navigation, or footer being
 injected. This is useful for standalone pages such as slides that need their own
 self-contained styles and should not inherit the site layout.
+
+A subdirectory that has its own `_litedown.yml` with a `site` or `book` field,
+such as `book/`, is a project on its own. Its files are not built as pages of
+the parent site; instead, the project is built in a new R session via
+`fuse_site()` or `fuse_book()`, and it follows the same `rebuild` rule as pages,
+e.g., a book is skipped if `book/index.html` is newer than all of its input
+files and `book/_litedown.yml`. Subdirectories with other `_litedown.yml` files
+are ignored.
 
 ### Default assets and layout {#sec:site-defaults}
 
@@ -177,10 +187,11 @@ layout elements so that pages look reasonable without any configuration:
 
 -   If `include_before` is not provided, a navigation menu is automatically
     generated from the top-level input files under the site root (plus any
-    one-level subdirectories that contain an `index.html`, such as
-    `playground/index.html`). The menu titles are derived from the filenames
-    (e.g., `about.Rmd` becomes "About", and `index.Rmd` becomes "Home"). You can
-    customize the order and text of the menu items (@sec:site-nav).
+    one-level subdirectories that contain an `index.html` or `index.Rmd`, such
+    as `playground/index.html` or the output of a `book/` project). The menu
+    titles are derived from the filenames (e.g., `about.Rmd` becomes "About",
+    and `index.Rmd` becomes "Home"). You can customize the order and text of the
+    menu items (@sec:site-nav).
 
 -   If `include_after` is not provided, a copyright footer (`© <year>`) is
     automatically added.
@@ -411,9 +422,12 @@ For example, if you do not want to include the news (or the source code,
 either), you can use `exclude: [code.Rmd, news.Rmd]`. To exclude nothing, use
 `exclude: NA`.
 
-If the package contains a book project (i.e., `book/_litedown.yml` exists), the
-book will be built with `fuse_book()` and published under the `book/` subpage of
-the site.
+If the package root or the site directory contains a book project (i.e.,
+`book/_litedown.yml` exists), the book will be built with `fuse_book()` and
+published under the `book/` subpage of the site. A book in the package root is
+copied to the site directory first, so it is built like a book under the site
+directory (see @sec:websites). If both exist, the one in the site directory is
+used.
 
 On the home page, badges in `README.md` (between the comments `<!-- badges:
 start -->` and `<!-- badges: end -->`) are put in the right sidebar, and the
@@ -572,7 +586,7 @@ workflow](https://github.com/yihui/litedown/blob/main/.github/workflows/litedown
 for building and publishing **litedown**'s site to GitHub Pages:
 
 ```{embed, attr.output = '.yaml data-file="litedown-site.yml" data-source="1"'}
-"../.github/workflows/litedown-site.yml"
+"../../.github/workflows/litedown-site.yml"
 ```
 
 You can copy it to the `.github/workflows/` directory of the R package's Git
@@ -598,9 +612,9 @@ under the `with` field. In the above example workflow, we used the option
 `site-dir`. Below are the options currently supported:
 
 ```{r, echo = FALSE, results = 'asis'}
-if (!dir.exists('../../actions'))
-  system('git clone --depth 1 https://github.com/yihui/actions.git ../../actions')
-inputs = xfun::yaml_load(readLines('../../actions/litedown-site/action.yml'), use_yaml = FALSE)$inputs
+if (!dir.exists(d <- '../../../actions'))
+  system(paste('git clone --depth 1 https://github.com/yihui/actions.git', d))
+inputs = xfun::taml_file(file.path(d, 'litedown-site/action.yml'))$inputs
 cat(sprintf(
   '- `%s`: %s (default: `%s`).', names(inputs),
   unlist(lapply(inputs, `[[`, 'description')),

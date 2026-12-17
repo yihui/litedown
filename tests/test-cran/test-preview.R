@@ -67,6 +67,25 @@ assert('proj_info() classifies a directory as default, book, or site', {
   (!is.na(pi2$root))
 })
 
+assert('proj_info() searches parent directories and stops at the filesystem root', {
+  d = tempfile(); dir.create(d)
+  owd = getwd()
+  on.exit({ setwd(owd); unlink(d, recursive = TRUE) }, add = TRUE)
+  dir.create(file.path(d, 'sub'))
+  writeLines('site:', file.path(d, '_litedown.yml'))
+  f = file.path(d, 'sub', 'missing', 'page.Rmd')
+  info = proj_info(f)
+  (info$type %==% 'site')
+  (same_path(info$root, d))
+  setwd(file.path(d, 'sub'))
+  (same_path(proj_info('missing/page.Rmd')$root, d))
+
+  root = normalize_path(tempdir())
+  while (!identical(root, parent <- dirname(root))) root = parent
+  (is.list(proj_info('', root)))
+  (is.list(proj_info('', '/')))
+})
+
 assert('dir_page() renders a directory listing to HTML', {
   d = tempfile(); dir.create(d)
   on.exit(unlink(d, recursive = TRUE), add = TRUE)
@@ -92,6 +111,35 @@ assert('file_resp() sends raw, verbatim, or rendered responses by preview level'
   # preview 2: fully rendered markdown (heading becomes <h1>)
   p2 = file_resp(f, '2')$payload
   (has_match(p2, '<h1'))
+})
+
+assert('file_resp() previews a book index alone (2) or as the whole book (3)', {
+  d = tempfile(); dir.create(d)
+  on.exit(unlink(d, recursive = TRUE), add = TRUE)
+  writeLines(c('book:', '  new_session: false'), file.path(d, '_litedown.yml'))
+  writeLines('# Index', i <- file.path(d, 'index.md'))
+  writeLines('# Other', file.path(d, 'a.md'))
+  in_dir(d, {
+    p2 = file_resp('index.md', '2')$payload
+    p3 = file_resp('index.md', '3')$payload
+  })
+  (has_match(p2, 'Index'))
+  (has_match(p2, !'Other'))
+  (has_match(p3, 'Other'))
+  # the listing offers both buttons for the book index, one for other files
+  l = in_dir(d, dir_page('.'))
+  (has_match(l, 'index.md\\?preview=3'))
+  (has_match(l, 'index.md\\?preview=2'))
+  (has_match(l, I('Run the whole book')))
+  (has_match(l, !'a.md\\?preview=3'))
+  # the toolbar offers both book-index runs, and one run for other files
+  t = in_dir(d, c(
+    dir_title('index.md', '1'), dir_title('index.md', '2'),
+    dir_title('a.md', '1')
+  ))
+  (has_match(t, 'index.md\\?preview=2'))
+  (has_match(t, 'index.md\\?preview=3'))
+  (has_match(t, 'a.md\\?preview=2'))
 })
 
 assert('file_page() injects navigation links at the top of a rendered page', {
@@ -125,6 +173,14 @@ assert('req_header() extracts request headers case-insensitively', {
   (req_header(h, 'litedown-data') %==% 'ping')
   (req_header(h, 'nothing') %==% '')
   (req_header(NULL, 'litedown-data') %==% '')
+})
+
+assert('roam_open() passes the requested source and line to the navigation hook', {
+  calls = list()
+  navigate = function(path, line) calls[[length(calls) + 1]] <<- list(path, line)
+  roam_open('chapter.Rmd', list(line = '12'), navigate)
+  roam_open('index.Rmd', list(path = 'chapter.Rmd', line = '3'), navigate)
+  (calls %==% list(list('chapter.Rmd', 12L), list('chapter.Rmd', 3L)))
 })
 
 assert('error_page() escapes the message and links the CSS', {

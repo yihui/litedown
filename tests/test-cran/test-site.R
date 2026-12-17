@@ -86,10 +86,18 @@ assert('yml_config() reads and normalizes _litedown.yml', {
 
 # end-to-end: build the bundled site/book skeletons
 
-assert('fuse_site() renders every input file in a site skeleton to HTML', {
+assert('fuse_site() renders site pages and standalone files', {
   d = tempfile()
   on.exit(unlink(d, recursive = TRUE), add = TRUE)
   proj_skeleton(d, 'site')
+  file.rename(file.path(d, c('index.Rmd', 'about.Rmd')),
+              file.path(d, c('index.md', 'about.md')))
+  writeLines(c('site:', '  standalone: ["slides/*", "legacy*.md"]'),
+             file.path(d, '_litedown.yml'))
+  dir.create(file.path(d, 'slides', 'nested'), recursive = TRUE)
+  dir.create(file.path(d, 'other'))
+  for (f in c('slides/index.Rmd', 'slides/nested/page.md', 'other/legacy.md'))
+    writeLines('# Page', file.path(d, f))
   out = fuse_site(d)
   (all(file_exists(out)))
   (file_exists(file.path(d, 'index.html')))
@@ -97,6 +105,10 @@ assert('fuse_site() renders every input file in a site skeleton to HTML', {
   x = xfun::read_utf8(file.path(d, 'index.html'))
   (length(x) > 0L)
   (has_match(x, 'nav-highlight[.]min[.]js'))
+  (has_match(x, I('class="site-nav"')))
+  (has_match(read_utf8(file.path(d, 'slides/index.html')), !I('class="site-nav"')))
+  (has_match(read_utf8(file.path(d, 'slides/nested/page.html')), !I('class="site-nav"')))
+  (has_match(read_utf8(file.path(d, 'other/legacy.html')), !I('class="site-nav"')))
 })
 
 assert('nav_menu() lists all pages even if only one file is being rendered', {
@@ -167,17 +179,23 @@ assert('nav_menu() errors on unknown or conflicting `nav`/`nav_hide` items', {
   (has_error(nav_with(d, '  nav: [about]', '  nav_hide: [about]')))
 })
 
-assert('nav_menu() ignores doc/index.html (vignette index)', {
+assert('nav_menu() includes subdirectories with an index except doc', {
   d = tempfile()
   on.exit(unlink(d, recursive = TRUE), add = TRUE)
   proj_skeleton(d, 'site')
-  for (i in c('doc', 'sub')) {
+  for (i in c('doc', 'sub', 'slides', 'both', 'empty'))
     dir.create(file.path(d, i))
+  for (i in c('doc', 'sub', 'both'))
     writeLines('x', file.path(d, i, 'index.html'))
-  }
-  m = nav_menu(proj_info(file.path(d, 'about.Rmd')))
+  for (i in c('slides', 'both', 'doc'))
+    writeLines('# Index', file.path(d, i, 'index.Rmd'))
+  m = pages(nav_menu(proj_info(file.path(d, 'about.Rmd'))))
   (has_match(m, I('(/sub/)')))
+  (has_match(m, I('[Slides](/slides/)')))
+  (sum(grepl('(/both/)', m, fixed = TRUE)) %==% 1L)
+  (has_match(m, !I('/empty/')))
   (has_match(m, !I('/doc/')))
+  (has_match(nav_with(d, '  nav_hide: [slides]'), !I('/slides/')))
 })
 
 assert('fuse_book() renders a book skeleton into a single HTML file', {
@@ -192,14 +210,61 @@ assert('fuse_book() renders a book skeleton into a single HTML file', {
   (has_match(h, I('<article class="chapter"')))
 })
 
+assert('fuse_site() sources the project profile for each R Markdown page', {
+  d = tempfile(); dir.create(file.path(d, 'sub'), recursive = TRUE)
+  on.exit(unlink(d, recursive = TRUE), add = TRUE)
+  writeLines(c('site:', '  rebuild: always'), file.path(d, '_litedown.yml'))
+  writeLines(c(
+    "value = readLines('value.txt')",
+    "write('loaded', 'profile.log', append = TRUE)"
+  ), file.path(d, '.Rprofile'))
+  writeLines('site-profile-value', file.path(d, 'value.txt'))
+  page = c('# Page', '', '```{r}', 'cat(value)', '```')
+  writeLines(page, file.path(d, 'index.Rmd'))
+  writeLines(page, file.path(d, 'sub/page.Rmd'))
+  writeLines('# Plain Markdown', file.path(d, 'plain.md'))
+  fuse_site(d, quiet = TRUE)
+  for (f in c('index.html', 'sub/page.html'))
+    (has_match(read_utf8(file.path(d, f)), I('site-profile-value')))
+  (length(readLines(file.path(d, 'profile.log'))) %==% 2L)
+  fuse_site(file.path(d, 'sub/page.Rmd'), quiet = TRUE)
+  (length(readLines(file.path(d, 'profile.log'))) %==% 3L)
+})
+
+assert('fuse_book() sources the project profile before each chapter', {
+  d = tempfile(); dir.create(d)
+  on.exit(unlink(d, recursive = TRUE), add = TRUE)
+  writeLines(c(
+    "count = if (exists('count', inherits = FALSE)) count + 1L else 1L",
+    "value = readLines('value.txt')"
+  ), file.path(d, '.Rprofile'))
+  writeLines('book-profile-value', file.path(d, 'value.txt'))
+  chapter = c('# Chapter', '', '```{r}', 'cat(value, count)', '```')
+  for (f in c('index.Rmd', 'chapter.Rmd')) writeLines(chapter, file.path(d, f))
+  for (mode in c(FALSE, TRUE)) {
+    writeLines(c('book:', paste0('  new_session: ', tolower(mode))),
+      file.path(d, '_litedown.yml'))
+    out = fuse_book(d, 'html', envir = new.env(), quiet = TRUE)
+    (has_match(out, I('book-profile-value 1')))
+    if (mode) {
+      (has_match(out, !I('book-profile-value 2')))
+    } else {
+      (has_match(out, I('book-profile-value 2')))
+    }
+  }
+  writeLines("stop('profile failed')", file.path(d, '.Rprofile'))
+  writeLines(c('book:', '  new_session: false'), file.path(d, '_litedown.yml'))
+  (has_error(fuse_book(d, 'html', envir = new.env(), quiet = TRUE), 'profile failed'))
+})
+
 assert('nav_github() links to the GitHub repo from BugReports in DESCRIPTION', {
   p = tempfile(); dir.create(p)
   on.exit(unlink(p, recursive = TRUE), add = TRUE)
   desc = file.path(p, 'DESCRIPTION')
   writeLines(c('Package: foo', 'BugReports: https://github.com/a/foo/issues'), desc)
   x = nav_github(p)
-  (has_match(x, I('](https://github.com/a/foo/ "GitHub repository")')))
-  (has_match(x, I('mark-github-24.svg){.no-invert}')))
+  (has_match(x, I('<a href="https://github.com/a/foo/" title="GitHub repository">')))
+  (has_match(x, I('<svg width="24" height="24"')))
   writeLines(c('Package: foo'), desc)
   (is.null(nav_github(p)))
 })
@@ -320,9 +385,46 @@ assert('the edit link is in the site nav only if the page has a source file', {
   # TODO: drop the version check once xfun 0.62.17 is on CRAN
   set_nav(file.path(d, 'sub', '..', 'examples/a.Rmd'))
   if (packageVersion('xfun') >= '0.62.17')
-    (has_match(getOption('litedown.html.meta')$include_before, 'class="edit-page"'))
+    (has_match(getOption('litedown.html.meta')$include_before, 'title="Edit this page"'))
   set_nav(file.path(d, 'index.Rmd'))
-  (has_match(getOption('litedown.html.meta')$include_before, !'edit-page'))
-  (has_match(getOption('litedown.html.meta')$include_before, 'pagesjs-toggle'))
-  (has_match(nav, I('($edit$ "Edit this page")')))
+  (has_match(getOption('litedown.html.meta')$include_before, !'Edit this page'))
+  (has_match(getOption('litedown.html.meta')$include_before, 'site-tools'))
+  (has_match(nav, I('href="$edit$" title="Edit this page"')))
+  (has_match(nav, I('<svg width="24" height="24"')))
+})
+
+assert('find_input() returns nested book/site dirs, not their files', {
+  d = tempfile(); dir.create(d)
+  on.exit(unlink(d, recursive = TRUE), add = TRUE)
+  for (s in c('book', 'sub', 'proj/deep')) dir.create(file.path(d, s), recursive = TRUE)
+  for (s in c('index.Rmd', 'book/index.Rmd', 'book/ch1.Rmd', 'sub/a.Rmd', 'proj/deep/b.Rmd'))
+    writeLines('x', file.path(d, s))
+  writeLines('site:\n  rebuild: newfile', file.path(d, '_litedown.yml'))
+  writeLines('book:\n  input: x', file.path(d, 'book/_litedown.yml'))
+  writeLines('output:\n  html: {}', file.path(d, 'sub/_litedown.yml'))  # not a project
+  writeLines('type: site', file.path(d, 'proj/_litedown.yml'))
+  x = substring(find_input(d, TRUE), nchar(d) + 2)
+  (sort(x) %==% c('book', 'index.Rmd', 'proj'))
+})
+
+assert('fuse_site() builds nested books and skips them when up to date', {
+  d = tempfile(); dir.create(file.path(d, 'book'), recursive = TRUE)
+  on.exit(unlink(d, recursive = TRUE), add = TRUE)
+  writeLines('site:\n  rebuild: outdated', file.path(d, '_litedown.yml'))
+  writeLines('book:\n  rebuild: x', file.path(d, 'book/_litedown.yml'))
+  writeLines('# Home', file.path(d, 'index.md'))
+  writeLines(c('# Chapter', '', 'Hello book'), file.path(d, 'book/index.md'))
+  fuse_site(d)
+  f = file.path(d, 'book/index.html')
+  (has_match(read_utf8(f), I('Hello book')))
+  # the menu of the parent site links to the book built in the same run
+  (has_match(read_utf8(file.path(d, 'index.html')), I('href="book/"')))
+  # up-to-date book is not rebuilt
+  t = file.mtime(f)
+  Sys.sleep(1.1); fuse_site(d)
+  (file.mtime(f) == t)
+  # a newer chapter triggers a rebuild
+  Sys.sleep(1.1); writeLines(c('# Chapter', '', 'Hello again'), file.path(d, 'book/index.md'))
+  fuse_site(d)
+  (has_match(read_utf8(f), I('Hello again')))
 })
