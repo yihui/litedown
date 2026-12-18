@@ -656,6 +656,61 @@ The reason to use comments is that readers will be able to copy multiple code
 blocks from the chunk output in one go and directly run the copied text as code
 elsewhere when desired (all text output will be ignored as comments).
 
+### `compute`: route chunk evaluation {#sec:option-compute}
+
+By default, R code chunks run in the host R session. You can route selected
+chunks to another process by setting the chunk option `compute`. An executor
+must be registered in the global option `compute.executor`; for example,
+`mirai::register_render()` registers an executor backed by **mirai**.
+
+In **mirai**, a *compute profile* is a name used to select a group of daemons.
+The name is only a routing label; it does not provision hardware. Set up the
+default daemon and register the executor before rendering. For example, run
+this in R before rendering `report.Rmd`:
+
+``` r
+mirai::daemons(1, cleanup = FALSE)
+mirai::register_render()
+litedown::fuse("report.Rmd")
+mirai::daemons(0)
+```
+
+Then tag a chunk in the document to use the default profile:
+
+```` md
+```{r}
+#| compute: true
+sum(1:10)
+```
+````
+
+Use `compute: true` to route to the backend's currently selected profile
+(normally its default profile); with **mirai**, you can start that daemon with
+`mirai::daemons(1, cleanup = FALSE)`. To use a named profile, register a
+daemon with that name, e.g., `mirai::daemons(1, .compute = "gpu",
+cleanup = FALSE)`, then set `compute: gpu` on the chunk. A local daemon named
+`"gpu"` is still local; configure the daemon for the desired machine or
+resources separately.
+
+Chunks on the same profile share the worker's global environment, so objects
+created in one routed chunk are available to later routed chunks on that
+profile. Use one worker per profile to keep this state in the same process.
+Worker state is separate from the host session: untagged chunks, inline code,
+and objects created on the host cannot access it, and routed chunks cannot
+access host objects.
+
+Plots from routed chunks are written to the host's figure directory. Caching
+works like normal **litedown** caching, except the worker reads and writes
+`cache.path` (a relative path starts in the worker's working directory). A
+cache hit does not run the code again: it reuses the output and restores
+detected local variables on the worker, but does not repeat other side effects
+(e.g., writing files). For remote daemons, use a writable cache path that
+persists on the worker. See @sec:option-cache for cache invalidation and
+`cache.vars`.
+
+A tagged chunk errors if no executor is registered. An invalid `compute` value
+warns and runs locally as if it were untagged.
+
 ### `dev`: graphics device {#sec:option-dev}
 
 For a code chunk to generate graphics output, it will need a graphics device to

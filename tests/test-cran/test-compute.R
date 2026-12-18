@@ -32,7 +32,7 @@ assert('untagged chunks do not reach the executor', {
   out = fuse_md("```{r}\n1 + 1\n```\n")
   options(compute.executor = NULL)
   (length(rec$calls()) == 0L)
-  (any(grepl('2', out)))
+  (has_match(out, I('#> [1] 2')))
 })
 
 assert('cache: true on a routed chunk actually caches', {
@@ -57,22 +57,42 @@ assert('cache: true on a routed chunk actually caches', {
   (n == 1L)
 })
 
+assert('a cache hit restores routed chunk variables on the worker', {
+  options(compute.executor = function(fun, args, profile) do.call(fun, args))
+  unlink('ld-test-cache', recursive = TRUE)
+  src = paste(
+    "```{r}", "#| compute: true", "#| cache: true",
+    "#| cache.path: 'ld-test-cache/'",
+    "ld_cached_value = 41L", "```",
+    "```{r}", "#| compute: true", "ld_cached_value + 1L", "```",
+    sep = "\n"
+  )
+  invisible(fuse_md(src))
+  rm(ld_cached_value, envir = .GlobalEnv)
+  out = fuse_md(src)
+  options(compute.executor = NULL)
+  unlink('ld-test-cache', recursive = TRUE)
+  (has_match(out, I('#> [1] 42')))
+})
+
 assert('a routed chunk with both a plot and cache renders twice', {
   options(compute.executor = function(fun, args, profile) do.call(fun, args))
+  unlink('ld-test-cache', recursive = TRUE)
+  unlink(Sys.glob('ld-test-fig-*.png'))
   src = paste(
     "```{r}", "#| compute: true", "#| cache: true", "#| cache.path: 'ld-test-cache/'",
     "#| fig.path: 'ld-test-fig-'", "plot(1:10)", "```", sep = "\n"
   )
   invisible(fuse_md(src))
-  # the second render hits the worker's cache: the plot files from the first
-  # run no longer exist there, and the host reuses the files it wrote then
+  unlink(Sys.glob('ld-test-fig-*.png'))
+  # cached plot files are retransferred even if the host-side copies are gone
   out = fuse_md(src)
   figs = Sys.glob('ld-test-fig-*.png')
   options(compute.executor = NULL)
   unlink('ld-test-cache', recursive = TRUE)
   unlink(figs)
   (length(figs) > 0L)
-  (any(grepl('ld-test-fig-', out, fixed = TRUE)))
+  (has_match(out, 'ld-test-fig-chunk-1-[0-9]+[.]'))
 })
 
 assert('an invalid compute value warns and evaluates locally', {
@@ -89,7 +109,7 @@ assert('an invalid compute value warns and evaluates locally', {
   options(compute.executor = NULL)
   (grepl("invalid 'compute' chunk option", w, fixed = TRUE))
   (length(rec$calls()) == 0L)
-  (any(grepl('2', out)))
+  (has_match(out, I('#> [1] 2')))
 })
 
 assert('a tagged chunk with no registered executor errors informatively', {
