@@ -1215,7 +1215,7 @@ reactor(
   tab.cap = NULL, tab.env = '.table', cap.pos = NULL,
   print = NULL, print.args = NULL, time = FALSE,
   code = NULL, file = NULL, child = NULL, purl = TRUE,
-  wd = NULL,
+  wd = NULL, compute = NULL,
   signif = 3, power = 6, dollar = NA
 )
 
@@ -1253,7 +1253,64 @@ eng_r = function(x, inline = FALSE, ...) {
   # source references of the code point to the input file (for tracebacks)
   if (!is.null(f <- .env$full_input) && !is.null(x$code_start))
     args$src = list(file = f, line = x$code_start)
-  do.call(xfun::record, c(list(code = x$source, envir = fuse_env()), args))
+  if (is.null(compute <- opts$compute))
+    return(do.call(xfun::record, c(list(code = x$source, envir = fuse_env()), args)))
+  # routed chunk: delegate evaluation to the registered executor, which calls
+  # record_remote() in another process and returns its result bundle
+  ex = getOption('compute.executor')
+  if (!is.function(ex)) stop(
+    "the 'compute' chunk option requires a registered executor function; set ",
+    "one with options(compute.executor = ...); a future version of mirai will ",
+    "provide one"
+  )
+  out = ex(record_remote, x$source, args, profile = compute)
+  record_unpack(out, args$dev.path)
+}
+
+# the worker half of a routed chunk: records the chunk in the executing
+# process's global environment, so objects persist across chunks on the same
+# profile. Returns the results along with the plot file contents, so the host
+# can write figures even when the worker has a separate filesystem.
+record_remote = function(code, args) {
+  args = c(list(code = code, envir = globalenv()), args)
+  if (!is.character(args$dev.path)) return(list(res = do.call(xfun::record, args)))
+  cache_path = args$cache$path
+  cache_enabled = is.character(cache_path)
+  dir = if (cache_enabled) {
+    if (identical(cache_path, ':memory:')) tempdir() else cache_path
+  } else tempfile('litedown-fig-')
+  if (!cache_enabled) on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  # Cache stores plot paths, so keep cached plots in its worker-side directory.
+  dir_create(dir)
+  args$dev.path = file.path(dir, basename(args$dev.path))
+  res = do.call(xfun::record, args)
+  plots = unlist(Filter(is_plot, res))
+  list(
+    res = res, files = if (length(plots)) basename(plots),
+    # The worker may not share its filesystem with the host.
+    blobs = lapply(plots, function(p) if (file.exists(p)) xfun::read_bin(p))
+  )
+}
+
+# the host half of a routed chunk: writes plot blobs into dirname(dev.path),
+# rewrites record_plot paths to their host-side locations, and returns res
+record_unpack = function(out, dev.path) {
+  res = out$res
+  files = out$files
+  if (!length(files) || !is.character(dev.path)) return(res)
+  dir = dirname(dev.path)
+  for (i in seq_along(files)) {
+    # blobs are absent for plots restored from the worker's cache
+    if (!is.null(blob <- out$blobs[[i]])) {
+      dir_create(dir)
+      writeBin(blob, file.path(dir, files[[i]]))
+    }
+  }
+  res[] = lapply(res, function(el) {
+    if (is_plot(el)) el[] = file.path(dir, basename(el))
+    el
+  })
+  res
 }
 
 # the Markdown engine: echo Markdown source verbatim, and also output it as-is
