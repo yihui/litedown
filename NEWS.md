@@ -42,7 +42,7 @@
 
 - `fuse_book()` and `fuse_site()` show file-level progress; use `quiet = TRUE` to hide it. `fuse_site()` also reports skipped inputs.
 
-- Added support for [a `compute` chunk option](https://pkg.yihui.org/litedown/book/#sec:option-compute) to route chunk evaluation to a registered executor, e.g., in another R process, or on another machine (thanks, @shikokuchuo, #2527).
+- Added support for [a `compute` chunk option](https://pkg.yihui.org/litedown/book/#sec:option-compute) to route chunk evaluation to a registered executor, e.g., in another R process, or on another machine (thanks, @shikokuchuo, #173).
 
 # litedown 1.0
 
