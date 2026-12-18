@@ -112,15 +112,17 @@ assert('non-NULL compute values reach the executor unchanged', {
 
 assert('a tagged chunk with no registered executor errors informatively', {
   options(compute.executor = NULL)
-  e = tryCatch(fuse_md("```{r}\n#| compute: true\n1 + 1\n```\n"), error = identity)
-  (inherits(e, 'error'))
-  (has_match(e$message, I('requires a registered executor')))
+  (has_error(
+    fuse_md("```{r}\n#| compute: true\n1 + 1\n```\n"),
+    'requires a registered executor'
+  ))
 })
 
 assert('an executor that raises propagates as the chunk error', {
   options(compute.executor = function(fun, ..., profile) stop('backend exploded'))
-  e = tryCatch(fuse_md("```{r}\n#| compute: true\n1 + 1\n```\n"), error = identity)
+  (has_error(
+    fuse_md("```{r}\n#| compute: true\n1 + 1\n```\n"),
+    'backend exploded'
+  ))
   options(compute.executor = NULL)
-  (inherits(e, 'error'))
-  (has_match(e$message, I('backend exploded')))
 })
