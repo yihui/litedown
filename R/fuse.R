@@ -1253,10 +1253,8 @@ eng_r = function(x, inline = FALSE, ...) {
   # source references of the code point to the input file (for tracebacks)
   if (!is.null(f <- .env$full_input) && !is.null(x$code_start))
     args$src = list(file = f, line = x$code_start)
-  profile = compute_profile(opts$compute)
-  if (isFALSE(profile)) {
+  if (is.null(compute <- opts$compute))
     return(do.call(xfun::record, c(list(code = x$source, envir = fuse_env()), args)))
-  }
   # routed chunk: delegate evaluation to the registered executor, which calls
   # record_remote() in another process and returns its result bundle
   ex = getOption('compute.executor')
@@ -1265,19 +1263,8 @@ eng_r = function(x, inline = FALSE, ...) {
     "one with options(compute.executor = ...); a future version of mirai will ",
     "provide one"
   )
-  out = ex(record_remote, list(code = x$source, args = args), profile)
+  out = ex(record_remote, x$source, args, profile = compute)
   record_unpack(out, args$dev.path)
-}
-
-# resolve the chunk option `compute` to a compute profile. FALSE means the
-# chunk is not routed and evaluates in the host session. NULL means the
-# backend's current profile (`compute: true`). Otherwise, the profile name.
-compute_profile = function(opt) {
-  if (is.null(opt) || isFALSE(opt)) return(FALSE)
-  if (isTRUE(opt)) return(NULL)
-  if (is.character(opt) && length(opt) == 1 && nzchar(opt)) return(opt)
-  warning("ignoring invalid 'compute' chunk option; expected TRUE or a profile name")
-  FALSE
 }
 
 # the worker half of a routed chunk: records the chunk in the executing

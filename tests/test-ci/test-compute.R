@@ -6,8 +6,9 @@ if (xfun::loadable('mirai')) {
 
   # a mirai-backed executor. Per the executor contract it raises on error
   # rather than returning error-classed objects
-  ex = function(fun, args, profile) {
-    res = mirai::mirai(do.call(fun, args), .args = list(fun = fun, args = args), .compute = profile)[]
+  ex = function(fun, ..., profile) {
+    compute = if (!isTRUE(profile)) profile
+    res = mirai::mirai(fun(...), .args = environment(), .compute = compute)[]
     if (mirai::is_mirai_error(res)) stop(res)
     res
   }

@@ -708,8 +708,10 @@ detected local variables on the worker, but does not repeat other side effects
 persists on the worker. See @sec:option-cache for cache invalidation and
 `cache.vars`.
 
-A tagged chunk errors if no executor is registered. An invalid `compute` value
-warns and runs locally as if it were untagged.
+When a chunk is evaluated, a `NULL` `compute` value runs locally; any other
+value is routed to the registered executor. With **mirai**, `TRUE` selects the
+current profile, a character string selects a named profile, and unsupported
+values such as `FALSE` error.
 
 ### `dev`: graphics device {#sec:option-dev}
 
