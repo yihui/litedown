@@ -1,3 +1,6 @@
+# litedown 1.2
+
+
 # litedown 1.1
 
 - Level-one headings with the `.part` attribute (e.g., `# Foundations {.part}`) now start a [part](https://pkg.yihui.org/litedown/book/#sec:parts) that groups the chapters after it, with Roman-numeral numbering in HTML and `\part{}` in LaTeX output.
