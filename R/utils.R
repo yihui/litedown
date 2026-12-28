@@ -420,6 +420,7 @@ acc_var = local({
 
 # set js/css variables according to the js_math option
 set_math = function(o, is_katex) {
+  if (is.null(o)) return()
   if (is_katex) o$js = c(o$js, 'dist/contrib/auto-render.min.js')
   js = js_combine(sprintf('npm/%s%s/%s', o$package, o$version, o$js))
   js = if (is_katex) c(js, '@render-katex') else c('@mathjax-config', js)

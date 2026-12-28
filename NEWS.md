@@ -1,5 +1,6 @@
 # litedown 1.2
 
+- Setting `js_math: false` now prevents HTML documents containing math from loading KaTeX or MathJax JavaScript and CSS assets (thanks, @chuxinyuan, #207).
 
 # litedown 1.1
 

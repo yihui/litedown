@@ -143,6 +143,7 @@ assert('mark() loads a math library only when math is actually rendered', {
     "<script>const tag = '<code>$$not math$$</code>';</script>",
     '```', '', '$$x + y$$'
   )))
+  (!has_katex('a $x$ b', options = '-js_math'))
   # false positives that must NOT load a math library
   (!has_katex('inline code `$x$` here'))       # $ inside inline code
   (!has_katex('it costs $5 and $6 total'))      # currency
