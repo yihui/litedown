@@ -479,6 +479,16 @@ fuse = function(input, output = NULL, text = NULL, envir = parent.frame(), quiet
   if (!is.null(output_base <- output_path(input, output)))
     output_base = sans_ext(output_base)
 
+  # expose the base to chunks (e.g., vest()) and restore it on exit
+  if (format == 'html') {
+    ropts = yaml_field(yaml, format, 'options')
+    base = resolve_resource_base(ropts)
+    ropts = normalize_options(ropts, format)
+    check_resource_base_embedding(base, ropts)
+    resource_base_push(base)
+    on.exit(resource_base_pop(), add = TRUE)
+  }
+
   opts = reactor()
   # clean up the figure folder on exit if it's empty
   on.exit(del_empty_dir({

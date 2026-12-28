@@ -2,6 +2,8 @@
 
 - Setting `js_math: false` now prevents HTML documents containing math from loading KaTeX or MathJax JavaScript and CSS assets (thanks, @chuxinyuan, #207).
 
+- [Markdown options](https://pkg.yihui.org/litedown/book/#sec:resource-base) gain `resource_base` to set the base address for `@` resources (default: `https://cdn.jsdelivr.net`), e.g., an intranet mirror or a local directory for offline rendering.
+
 # litedown 1.1
 
 - Level-one headings with the `.part` attribute (e.g., `# Foundations {.part}`) now start a [part](https://pkg.yihui.org/litedown/book/#sec:parts) that groups the chapters after it, with Roman-numeral numbering in HTML and `\part{}` in LaTeX output.

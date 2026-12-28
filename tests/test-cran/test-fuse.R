@@ -141,3 +141,35 @@ assert('a pinned diagram library is not added twice but its renderer is', {
   (has_match(h, 'render-pele'))
   (length(gregexpr('pele[.]global', h)[[1]]) %==% 1L)
 })
+
+assert('fuse() applies the YAML resource_base to vest() in chunks', {
+  src = c(
+    '---', 'title: T', 'resource_base: "https://mirror.example.com/lib"', '---', '',
+    '```{r, echo=FALSE, results="asis"}',
+    'cat(as.character(vest(css = "@tabsets")))', '```'
+  )
+  out = as.character(fuse(text = src))
+  (has_match(out, I('https://mirror.example.com/lib/npm/@xiee/utils/css/tabsets.min.css')))
+  (has_match(out, !I('cdn.jsdelivr.net')))
+})
+
+assert('nested rendering inherits the enclosing resource_base and restores it', {
+  glob = 'https://global.example.com/lib'
+  base = 'https://outer.example.com/lib'
+  op = options(litedown.html.options = list(resource_base = glob))
+  on.exit(options(op), add = TRUE)
+  src = c(
+    '---', 'title: T', paste0('resource_base: "', base, '"'), '---', '',
+    '```{r, echo=FALSE, results="asis"}',
+    'cat(as.character(mark(I(c("---", "title: child", "---", "", "$x$")), NA)))',
+    'cat(as.character(vest(css = "@tabsets")))',
+    '```'
+  )
+  out = as.character(fuse(text = src))
+  (has_match(out, I(base)))
+  (has_match(out, !I(glob)))
+  # outside the render context, the global option applies again
+  x = as.character(vest(css = '@tabsets'))
+  (has_match(x, I(glob)))
+  (has_match(x, !I(base)))
+})

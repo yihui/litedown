@@ -84,6 +84,7 @@ The commonly used fields are:
 | `toc`, `number_sections` | Table of contents and section numbers | @sec:markdown-options |
 | `embed_resources`, `offline` | Make the HTML self-contained or usable offline | @sec:markdown-options |
 | `js_math`, `js_highlight` | JS libraries for math and code highlighting | @sec:markdown-options |
+| `resource_base` | Base URL for jsDelivr resources (HTML) | @sec:markdown-options |
 | `documentclass`, `classoption` | The LaTeX document class (LaTeX) | @sec:latex-settings |
 | `template`, `keep_md`, `keep_tex`, `latex_engine`, `citation_package` | Format fields | @sec:format-fields |
 ::::
@@ -508,6 +509,90 @@ are:
     files in other directories. For `embed_resources`, the cache can be shared
     among any documents to be rendered via `fuse()` or `mark()` in the same
     system.
+
+### `resource_base` {#sec:resource-base}
+
+The base address for the JS/CSS resources referenced by the `@` shorthand
+(@sec:meta-css) and loaded automatically by options such as `js_math`,
+`js_highlight`, and diagram chunks. The default is
+`https://cdn.jsdelivr.net`, i.e., jsDelivr. You can change it to an intranet
+mirror or a local directory, e.g.:
+
+``` yaml
+resource_base: "http://static.example.com/jsdelivr"
+```
+
+or:
+
+``` yaml
+resource_base: "./assets/jsdelivr"
+```
+
+The value must be a single non-empty character string. It can be an `http://`
+or `https://` URL or a local directory path. Other URL schemes, protocol-relative
+URLs, and values containing a query string or fragment are not allowed. A
+relative local path is interpreted relative to the output HTML file; when
+`embed_resources: false` is used, the generated links are relative to the HTML
+file as well. An absolute local path must be embedded into the HTML output, so
+using one with local embedding disabled is an error.
+
+The base can be set at several levels. The `resource_base` argument to `mark()`
+(via `options`) takes precedence over YAML, and YAML takes precedence over an
+enclosing render context and the global option. A top-level YAML field and
+`output.html.options` are both supported:
+
+``` yaml
+resource_base: "http://static.example.com/jsdelivr"
+output:
+  html:
+    options:
+      resource_base: "http://static.example.com/jsdelivr"
+```
+
+To set the base for all documents, use the global option:
+
+``` r
+options(litedown.html.options = list(
+  resource_base = "http://static.example.com/jsdelivr"
+))
+```
+
+The server or directory should provide the resources under the same paths as
+jsDelivr. For example, the following paths are needed when using KaTeX,
+highlighting, and the `render-*` helpers (other features may need additional
+files):
+
+``` text
+npm/@xiee/utils/js/render-katex.min.js
+npm/@xiee/utils/js/prism-lite.min.js
+npm/@xiee/utils/js/mathjax-config.min.js
+npm/@xiee/utils/css/prism-xcode.min.css
+npm/katex/dist/katex.min.js
+npm/katex/dist/contrib/auto-render.min.js
+npm/katex/dist/katex.min.css
+npm/katex/dist/fonts/
+```
+
+CSS files and fonts referenced by them must also be available. When using
+MathJax or Mermaid, provide the corresponding `npm/mathjax@3/` (including its
+`es5/output/chtml/fonts/` directory) or `npm/mermaid/dist/` directory.
+
+When a custom base is used, **litedown** will not contact the jsDelivr API to
+resolve the latest versions of packages, and it will not generate `/combine/`
+URLs; combined resources are emitted as separate tags instead. Therefore a
+plain static server or a local directory can be used without implementing
+jsDelivr's API or combine endpoint. If your mirror only serves versioned
+paths, specify versions explicitly, e.g., in `js_math` or with a shorthand such
+as `@tabsets@1.2`. Explicit full URLs, including URLs on jsDelivr, are left
+unchanged and are not version-resolved. Avoid mixing explicit external URLs
+into a document that must be rendered without network access.
+
+For a local directory, the default `embed_resources = "local"` reads local
+CSS/JS files (and fonts referenced by CSS) and embeds them into the HTML
+output. Set `embed_resources = false` to keep relative links instead, in which
+case the resource directory should be shipped together with the HTML file.
+When using `offline` or `embed_resources` to download web resources, avoid
+`http://127.0.0.1` addresses because loopback URLs are not downloaded.
 
 ### `smartypants`
 

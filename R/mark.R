@@ -98,7 +98,15 @@ mark = function(input, output = NULL, text = NULL, options = NULL, meta = list()
   )
 
   options = merge_list(yaml_field(yaml, format, 'options'), option2list(options))
+  base = if (format == 'html') resolve_resource_base(options)
   options = normalize_options(options, format)
+  if (format == 'html') {
+    # keep the base in scope while generating and embedding assets
+    options$resource_base = base
+    check_resource_base_embedding(base, options)
+    resource_base_push(base)
+    on.exit(resource_base_pop(), add = TRUE)
+  }
   options$extensions = intersect(
     names(Filter(isTRUE, options)), list_extensions()
   )

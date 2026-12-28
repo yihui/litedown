@@ -138,7 +138,7 @@ top_fields = list(
   ),
   options = c(
     'toc', 'number_sections', 'embed_resources', 'js_math', 'js_highlight',
-    'offline', 'cleveref'
+    'offline', 'cleveref', 'resource_base'
   ),
   other = c('template', 'keep_md', 'keep_tex', 'latex_engine', 'citation_package')
 )

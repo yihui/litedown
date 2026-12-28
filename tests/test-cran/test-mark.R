@@ -315,3 +315,135 @@ assert('citations in headings do not leave <a> nested in the TOC', {
   (has_match(toc, !'<a[^>]*><a'))
   (has_match(toc, !'</a>[^<]*</a>'))
 })
+
+assert('mark() uses a custom resource_base for math and highlight assets', {
+  base = 'https://mirror.example.com/lib'
+  h = as.character(mark(
+    I(c('---', 'title: T', '---', '', '$x$', '', '```r', '1', '```')), NA,
+    options = list(resource_base = base)
+  ))
+  (has_match(h, I(paste0(base, '/npm/katex/dist/katex.min.js'))))
+  (has_match(h, I(paste0(base, '/npm/katex/dist/contrib/auto-render.min.js'))))
+  (has_match(h, I(paste0(base, '/npm/@xiee/utils/js/render-katex.min.js'))))
+  (has_match(h, I(paste0(base, '/npm/@xiee/utils/js/prism-lite.min.js'))))
+  (has_match(h, !I('cdn.jsdelivr.net')))
+  (has_match(h, !I('/combine/')))
+  # a top-level YAML field works too
+  h = as.character(mark(I(c(
+    '---', 'title: T', paste0('resource_base: "', base, '"'), '---', '', '$x$'
+  ))))
+  (has_match(h, I(paste0(base, '/npm/katex/dist/katex.min.js'))))
+  (has_match(h, !I('cdn.jsdelivr.net')))
+})
+
+assert('mark() embeds resources from a local resource_base', {
+  d = basename(tempfile('assets-'))
+  dir.create(file.path(d, 'npm/test/fonts'), recursive = TRUE)
+  on.exit(unlink(d, recursive = TRUE), add = TRUE)
+  writeLines('console.log(1)', file.path(d, 'npm/test/foo.js'))
+  writeLines(
+    c('@font-face {', '  font-family: "F";', '  src: url("fonts/f.woff2");', '}'),
+    file.path(d, 'npm/test/font.css')
+  )
+  writeBin(as.raw(1:4), file.path(d, 'npm/test/fonts/f.woff2'))
+  src = c('---', 'title: t', '---')
+  h = as.character(mark(
+    I(src), NA,
+    options = list(resource_base = d),
+    meta = list(js = '@npm/test/foo.js', css = '@npm/test/font.css')
+  ))
+  (has_match(h, I('console.log(1)')))
+  (has_match(h, 'base64,'))
+  (has_match(h, !I('fonts/f.woff2')))
+  h = as.character(mark(
+    I(src), NA,
+    options = list(resource_base = d, embed_resources = FALSE),
+    meta = list(js = '@npm/test/foo.js')
+  ))
+  (has_match(h, I(sprintf('src="%s/npm/test/foo.js"', d))))
+  (has_match(h, !I('console.log(1)')))
+  # an absolute local base cannot be linked when embedding is disabled
+  (has_error(mark(
+    I(src), NA,
+    options = list(
+      resource_base = normalizePath(d), embed_resources = FALSE
+    ),
+    meta = list(js = '@npm/test/foo.js')
+  )))
+})
+
+assert('resource_base precedence and scope are restored after mark()', {
+  glob = 'https://global.example.com/lib'
+  yaml = 'https://yaml.example.com/lib'
+  arg = 'https://arg.example.com/lib'
+  op = options(litedown.html.options = list(resource_base = glob))
+  on.exit(options(op), add = TRUE)
+  doc = c('---', 'title: T', paste0('resource_base: "', yaml, '"'), '---', '', '$x$')
+  h = as.character(mark(I(doc), NA))
+  (has_match(h, I(yaml)))
+  (has_match(h, !I(glob)))
+  h = as.character(mark(I(doc), NA, options = list(resource_base = arg)))
+  (has_match(h, I(arg)))
+  (has_match(h, !I(yaml)))
+  h = as.character(mark(I(c('---', 'title: T', '---', '', '$x$')), NA))
+  (has_match(h, I(glob)))
+  # the explicit base does not leak into subsequent asset generation
+  x = as.character(vest(css = '@tabsets'))
+  (has_match(x, I(glob)))
+  (has_match(x, !I(arg)))
+})
+
+assert('mark() names resolved assets relative to the output directory', {
+  d = tempfile('resbase-')
+  out = file.path(d, 'out')
+  dir.create(file.path(out, 'assets/npm/test'), recursive = TRUE)
+  on.exit(unlink(d, recursive = TRUE), add = TRUE)
+  writeLines('console.log(1)', file.path(out, 'assets/npm/test/foo.js'))
+  src = c('---', 'title: T', '---')
+  f = file.path(out, 'embed.html')
+  mark(I(src), f, options = list(resource_base = './assets'),
+       meta = list(js = '@npm/test/foo.js'))
+  h = one_string(readLines(f))
+  (has_match(h, I('console.log(1)')))
+  f = file.path(out, 'link.html')
+  mark(I(src), f, options = list(resource_base = './assets', embed_resources = FALSE),
+       meta = list(js = '@npm/test/foo.js'))
+  h = one_string(readLines(f))
+  (has_match(h, I('src="./assets/npm/test/foo.js"')))
+})
+
+assert('mark() embeds local MathJax and its fonts', {
+  d = tempfile('mathjax-')
+  dir.create(file.path(d, 'npm/@xiee/utils/js'), recursive = TRUE)
+  dir.create(file.path(d, 'npm/mathjax@3/es5/output/chtml/fonts/woff-v2'), recursive = TRUE)
+  on.exit(unlink(d, recursive = TRUE), add = TRUE)
+  writeLines('console.log("config")', file.path(d, 'npm/@xiee/utils/js/mathjax-config.min.js'))
+  writeLines(c(
+    'var x = {fontURL: foo("output/chtml/fonts/woff-v2")};',
+    'var y = "src:\'url("%%URL%%/f.woff")";'
+  ), file.path(d, 'npm/mathjax@3/es5/tex-mml-chtml.js'))
+  writeBin(as.raw(1:4), file.path(
+    d, 'npm/mathjax@3/es5/output/chtml/fonts/woff-v2/f.woff'
+  ))
+  src = c('---', 'title: T', '---', '', '$x$')
+  h = as.character(mark(
+    I(src), NA, options = list(resource_base = d, js_math = 'mathjax')
+  ))
+  (has_match(h, 'base64,'))
+  (has_match(h, I('console.log("config")')))
+  (has_match(h, !I('%%URL%%')))
+  (has_match(h, !I('cdn.jsdelivr.net')))
+})
+
+assert('mark() keeps explicit URLs unchanged with a custom resource_base', {
+  base = 'https://mirror.example.com/lib'
+  url = 'https://cdn.jsdelivr.net/npm/foo/a.js'
+  h = as.character(mark(
+    I(c('---', 'title: T', '---')), NA,
+    options = list(resource_base = base),
+    meta = list(js = url, css = '@tabsets')
+  ))
+  (has_match(h, I(paste0('src="', url, '"'))))
+  (has_match(h, !I('cdn.jsdelivr.net/npm/foo@')))
+  (has_match(h, I(paste0(base, '/npm/@xiee/utils/css/tabsets.min.css'))))
+})

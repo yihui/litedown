@@ -332,3 +332,83 @@ assert('resolve_files() maps shorthand names to jsdelivr URLs', {
   # full URLs are kept
   (has_match(resolve_files('https://x.com/a.css'), I('href="https://x.com/a.css"')))
 })
+
+assert('resolve_files() uses a custom resource_base', {
+  op = options(
+    litedown.jsd_resolve = TRUE,
+    litedown.html.options = list(resource_base = 'https://mirror.example.com/lib/')
+  )
+  on.exit(options(op), add = TRUE)
+  (has_match(resolve_files('@tabsets@1.2'), I('href="https://mirror.example.com/lib/npm/@xiee/utils@1.2/css/tabsets.min.css"')))
+  # bare asset names also use the base
+  (has_match(resolve_files('tabsets'), I('href="https://mirror.example.com/lib/npm/@xiee/utils/css/tabsets.min.css"')))
+  # combined resources are split into separate tags instead of /combine/
+  x = paste(resolve_files('@tabsets,callout'), collapse = '\n')
+  (has_match(x, I('href="https://mirror.example.com/lib/npm/@xiee/utils/css/tabsets.min.css"')))
+  (has_match(x, I('href="https://mirror.example.com/lib/npm/@xiee/utils/css/callout.min.css"')))
+  (has_match(x, !I('/combine/')))
+  x = paste(resolve_files('@npm/foo@3/a.css,b.css'), collapse = '\n')
+  (has_match(x, I('href="https://mirror.example.com/lib/npm/foo@3/a.css"')))
+  (has_match(x, I('href="https://mirror.example.com/lib/npm/foo@3/b.css"')))
+  (has_match(x, !I('/combine/')))
+  # duplicates created by splitting are removed
+  x = as.character(resolve_files(c('@tabsets,callout', '@tabsets')))
+  (sum(grepl('tabsets.min.css', x)) %==% 1L)
+  (sum(grepl('callout.min.css', x)) %==% 1L)
+  # explicit URLs are not rewritten
+  (has_match(resolve_files('https://x.com/a.css'), I('href="https://x.com/a.css"')))
+  # no version resolution or network access for a custom base
+  x = 'https://cdn.jsdelivr.net/npm/@xiee/utils/js/render-katex.min.js'
+  (jsd_resolve(x) %==% x)
+})
+
+assert('resource_base() validates its value', {
+  (resource_base('http://example.com/') %==% 'http://example.com')
+  (resource_base('./assets/') %==% './assets')
+  (resource_base('assets') %==% 'assets')
+  (resource_base('C:\\assets\\') %==% 'C:/assets')
+  (has_error(resource_base('')))
+  (has_error(resource_base(c('a', 'b'))))
+  (has_error(resource_base('ftp://example.com/x')))
+  (has_error(resource_base('file:///tmp/assets')))
+  (has_error(resource_base('file:/tmp/assets')))
+  (has_error(resource_base('javascript:alert(1)')))
+  (has_error(resource_base('//cdn.example.com/assets')))
+  (has_error(resource_base('https://example.com/assets?x=1')))
+  (has_error(resource_base('https://example.com/assets#x')))
+  (has_error(resource_base('https://?x')))
+  (has_error(mark('x', NA, options = list(resource_base = 'file:///tmp/x'))))
+})
+
+assert('resource_base global option applies to vest()', {
+  op = options(litedown.html.options = list(resource_base = 'https://mirror.example.com/lib/'))
+  on.exit(options(op), add = TRUE)
+  x = paste(as.character(vest(css = '@tabsets')), collapse = '\n')
+  (has_match(x, I('https://mirror.example.com/lib/npm/@xiee/utils/css/tabsets.min.css')))
+})
+
+assert('a local resource_base is not prefixed twice for shorthand assets', {
+  resource_base_push('./assets')
+  on.exit(resource_base_pop(), add = TRUE)
+  x = as.character(resolve_files('@tabsets'))
+  (has_match(x, I('href="./assets/npm/@xiee/utils/css/tabsets.min.css"')))
+  (has_match(x, !I('./assets/assets/')))
+})
+
+assert('resolve_url() embeds fonts for a local MathJax mirror', {
+  d = basename(tempfile('assets-'))
+  dir.create(file.path(d, 'npm/mathjax@3/es5/output/chtml/fonts/woff-v2'), recursive = TRUE)
+  on.exit(unlink(d, recursive = TRUE), add = TRUE)
+  writeBin(as.raw(1:4), file.path(d, 'npm/mathjax@3/es5/output/chtml/fonts/woff-v2/f.woff'))
+  url = file.path(d, 'npm/mathjax@3/es5/tex-mml-chtml.js')
+  code = c(
+    'var x = {fontURL: foo("output/chtml/fonts/woff-v2")};',
+    'var y = "src:\'url("%%URL%%/f.woff")";'
+  )
+  x = paste(resolve_url(url, code, 'js'), collapse = '\n')
+  (has_match(x, 'base64,'))
+  (has_match(x, !I('%%URL%%')))
+  # a different npm package starting with 'mathjax' is not MathJax
+  u = file.path(d, 'npm/mathjax-extra/a.js')
+  (has_match(resolve_url(u, code, 'js'), '%%URL%%'))
+})

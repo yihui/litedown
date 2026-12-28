@@ -1089,8 +1089,94 @@ pkg_file = function(...) {
   system.file(..., package = 'litedown', mustWork = TRUE)
 }
 
-jsdelivr = function(file, dir = 'npm/@xiee/utils/') {
-  ifelse(is_https(file), file, sprintf('https://cdn.jsdelivr.net/%s%s', dir, file))
+default_resource_base = 'https://cdn.jsdelivr.net'
+
+# a stack of resource base addresses for nested rendering contexts
+resource_base_state = new.env(parent = emptyenv())
+resource_base_state$stack = list()
+
+# validate and normalize a resource base URL or local directory
+normalize_resource_base = function(base) {
+  if (!is.character(base) || length(base) != 1 || is.na(base) ||
+      !nzchar(base <- unname(trimws(base))))
+    stop(
+      "The 'resource_base' option must be a single non-empty character string.",
+      call. = FALSE
+    )
+  if (is_https(base)) {
+    ok = grepl('^https?://[^/?#\\s]+(/[^?#\\s]*)?$', base, perl = TRUE)
+  } else {
+    win = grepl('^[A-Za-z]:[\\\\/]', base)
+    ok = (win || !grepl('^[A-Za-z][A-Za-z0-9+.-]*:', base)) &&
+      !startsWith(base, '//') && !grepl('[?#]', base)
+    if (ok) base = gsub('\\\\', '/', base)
+  }
+  if (!ok) stop(
+    "The 'resource_base' option must be an http(s) URL or a local path ",
+    "without a query string or fragment.", call. = FALSE
+  )
+  base = sub('/+$', '', base)
+  if (!nzchar(base)) base = '/'
+  base
+}
+
+resource_base_is_absolute = function(base) {
+  !is_https(base) && grepl('^(/|[A-Za-z]:$|[A-Za-z]:/)', base)
+}
+
+resource_base_push = function(base) {
+  base = normalize_resource_base(base)
+  n = length(resource_base_state$stack)
+  resource_base_state$stack[[n + 1]] = base
+  invisible(base)
+}
+
+resource_base_pop = function() {
+  n = length(resource_base_state$stack)
+  if (n > 0) resource_base_state$stack = resource_base_state$stack[-n]
+  invisible()
+}
+
+# get the current resource base, or normalize an explicit one
+resource_base = function(base = NULL) {
+  if (!is.null(base)) return(normalize_resource_base(base))
+  n = length(resource_base_state$stack)
+  if (n > 0) return(resource_base_state$stack[[n]])
+  o = getOption('litedown.html.options')
+  if (is.list(o) && !is.null(o[['resource_base']]))
+    return(normalize_resource_base(o[['resource_base']]))
+  default_resource_base
+}
+
+# get the effective base from explicit options, an enclosing render, or global
+# options (in that order)
+resolve_resource_base = function(options) {
+  if (!is.null(base <- options[['resource_base']])) resource_base(base) else
+    resource_base()
+}
+
+check_resource_base_embedding = function(base, options) {
+  if (resource_base_is_absolute(base) &&
+      !'local' %in% options[['embed_resources']])
+    stop(
+      "An absolute local 'resource_base' must be embedded. ",
+      "Use a relative path, or include 'local' in 'embed_resources'.",
+      call. = FALSE
+    )
+  invisible()
+}
+
+is_default_resource_base = function(base = resource_base()) {
+  identical(base, default_resource_base)
+}
+
+resource_url = function(base, path) {
+  path = sub('^/+', '', path)
+  paste0(base, '/', path)
+}
+
+jsdelivr = function(file, dir = 'npm/@xiee/utils/', base = resource_base()) {
+  ifelse(is_https(file), file, resource_url(base, paste0(dir, file)))
 }
 
 # read the cache of jsdelivr versions, which is discarded if it was saved by a
@@ -1156,8 +1242,12 @@ jsd_version = local({
 jsd_versions = function(pkgs) uapply(pkgs, jsd_version)
 
 # resolve the implicit latest version to current latest version
-jsd_resolve = function(x) {
-  if (!getOption('litedown.jsd_resolve', TRUE)) return(x)
+jsd_resolve = function(x, base = resource_base()) {
+  # a custom resource base may be an intranet server or a local directory;
+  # don't contact jsDelivr to resolve versions in that case
+  if (!getOption('litedown.jsd_resolve', TRUE) ||
+      !is_default_resource_base(base))
+    return(x)
   rs = paste0(c(
     '((?<=https://cdn.jsdelivr.net/combine/)|(?<=,))',
     '(?<=https://cdn.jsdelivr.net/)(?!combine/)'
@@ -1186,10 +1276,23 @@ add_ext = function(x, ext) {
   x
 }
 
+# expand combined resources into individual paths
+split_combines = function(x, i0) {
+  i = i0 & startsWith(x, 'combine/')
+  if (!any(i)) return(list(x = x, i0 = i0))
+  z = lapply(seq_along(x), function(j) {
+    if (i[j]) strsplit(sub('^combine/', '', x[j]), ',', fixed = TRUE)[[1]]
+    else x[j]
+  })
+  list(x = unlist(z, use.names = FALSE), i0 = rep(i0, lengths(z)))
+}
+
 # resolve CSS/JS shorthand filenames to actual paths (e.g., 'default' to 'default.css')
-resolve_files = function(x, ext = 'css') {
+resolve_files = function(x, ext = 'css', base = resource_base()) {
   x = resolve_dups(x)
   if (length(x) == 0) return(x)
+  base = resource_base(base)
+  default = is_default_resource_base(base)
   min_ext = paste0('.min.', ext)
 
   # @foo -> jsdelivr.net/npm/@xiee/utils/ext/foo.min.ext
@@ -1202,7 +1305,7 @@ resolve_files = function(x, ext = 'css') {
   # if no extension is specified, use .min.ext
   x[i0] = add_ext(x[i0], min_ext)
   i = i0 & !grepl('[/,]', x)
-  x[i] = jsdelivr(paste0(ext, '/', x[i]))
+  x[i] = paste0('npm/@xiee/utils/', ext, '/', x[i])
 
   # @foo/bar,baz -> combine/foo/bar,foo/baz
   i = i0 & grepl(',', x)
@@ -1219,17 +1322,26 @@ resolve_files = function(x, ext = 'css') {
     z = add_ext(z, min_ext)
     paste0('combine/', paste(z, collapse = ','))
   })
+  # custom bases may not provide jsDelivr's /combine/ endpoint
+  if (!default) {
+    z = split_combines(x, i0)
+    x = z$x; i0 = z$i0
+  }
   # @foo/bar -> jsdelivr.net/foo/bar (also for the combined paths above)
-  x[i0] = jsdelivr(x[i0], '')
-  x[i0] = jsd_resolve(x[i0])
+  x[i0] = jsdelivr(x[i0], '', base)
+  if (!default) {
+    i = !duplicated(x)
+    x = x[i]; i0 = i0[i]
+  }
+  x[i0] = jsd_resolve(x[i0], base)
 
   i = dirname(x) == '.' & file_ext(x) == '' & !file_exists(x)
-  x[i] = map_assets(x[i], ext)
+  x[i] = map_assets(x[i], ext, base)
   x = if (ext %in% c('css', 'js')) gen_tags(x, ext) else read_all(x)
   I(x)
 }
 
-map_assets = function(x, ext) {
+map_assets = function(x, ext, base = resource_base()) {
   if (length(x) == 0) return(x)
   x[x == 'slides'] = 'snap'  # alias slides.css -> snap.css
   # built-in resources in this package
@@ -1239,8 +1351,8 @@ map_assets = function(x, ext) {
   # in case users forgot to type @ for jsdelivr assets
   b2 = sub('@', '', assets[, ext])
   i2 = x %in% b2
-  x[i2] = jsdelivr(sprintf('%s/%s.min.%s', ext, x[i2], ext))
-  x[i2] = jsd_resolve(x[i2])
+  x[i2] = jsdelivr(sprintf('%s/%s.min.%s', ext, x[i2], ext), base = base)
+  x[i2] = jsd_resolve(x[i2], base)
   if (any(i3 <- !(i1 | i2))) stop(
     "Invalid '", ext, "' option: ", paste0("'", x[i3], "'", collapse = ', '),
     " (possible values are: ", paste0("'", unique(c(b1, na_omit(b2))), "'", collapse = ', '), ")"
@@ -1308,8 +1420,8 @@ resolve_external = function(x, web = TRUE, ext = '') {
 # find url("path") in JS/CSS and base64 encode or download the resources
 resolve_url = function(url, code, ext, encode = TRUE) {
   d = dirname(url)
-  # embed fonts in mathjax's js
-  if (grepl('^https://cdn[.]jsdelivr[.]net/npm/mathjax.+[.]js$', url)) {
+  # embed fonts in mathjax's js (also for custom mirrors and local directories)
+  if (grepl('/npm/mathjax(@[^/]+)?/[^?#]+[.]js$', url)) {
     r = '.*?fontURL:[^"]+\\("([^"]+)".*'  # output/chtml/fonts/woff-v2
     p = grep_sub(r, '\\1', code)
     if (length(p) == 1) code = match_replace(
@@ -1317,7 +1429,9 @@ resolve_url = function(url, code, ext, encode = TRUE) {
         f = sub('%%URL%%/', '', u, fixed = TRUE)
         u2 = paste(d, p, f, sep = '/')
         if (encode) {
-          uapply(u2, download_cache$get, 'base64')
+          uapply(u2, function(x) {
+            if (is_https(x)) download_cache$get(x, 'base64') else base64_uri(x)
+          })
         } else {
           .mapply(function(u, f) download_url(u, p, f), u2, f)
           u

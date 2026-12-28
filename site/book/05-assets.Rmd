@@ -106,9 +106,9 @@ css: ["@default"]
 css: ["default"]
 ```
 
-The former uses the jsdelivr resource and will not be embedded in HTML by
-default. The latter points to the `default.css` shipped with the **litedown**
-package, and will always be embedded.
+The former uses the resource at `resource_base` (jsDelivr by default) and will
+not be embedded in HTML by default. The latter points to the `default.css`
+shipped with the **litedown** package, and will always be embedded.
 
 ## Custom CSS/JS {#sec:custom-assets}
 
@@ -228,7 +228,8 @@ css: ["https://newcss.net/new.min.css"]
 If a stylesheet is on [jsDelivr](https://www.jsdelivr.com), you can use the
 shorthand `@npm/` (or `@gh/` for GitHub) followed by the package and file name,
 e.g., `css: ["@npm/water.css/out/water.css"]` (see @tab:at-syntax for the
-syntax).
+syntax). The base address can be changed to an intranet mirror or a local
+directory via the `resource_base` option in @sec:markdown-options.
 
 All of these work with **litedown** because it produces ordinary HTML. A few
 stylesheets look slightly off (e.g., a title that is not centered), and you can
