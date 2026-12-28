@@ -343,7 +343,12 @@ assert('resource_base replaces the jsDelivr base without resolving versions', {
   (has_match(resolve_files('@tabsets@1.2'), I('href="http://mirror.example.com/jsdelivr/npm/@xiee/utils@1.2/css/tabsets.min.css"')))
   (has_match(resolve_files('@tabsets,callout'), I('/combine/npm/@xiee/utils/css/tabsets.min.css,npm/@xiee/utils/css/callout.min.css"')))
   (has_match(resolve_files('https://x.com/a.css'), I('href="https://x.com/a.css"')))
+  # a custom base takes precedence over litedown.jsd_resolve
+  options(litedown.jsd_resolve = FALSE)
+  (has_match(resolve_files('@tabsets'), I('href="http://mirror.example.com/jsdelivr/npm/@xiee/utils/css/tabsets.min.css"')))
   # invalid values are rejected
   options(litedown.resource_base = 'file:///tmp/assets')
+  (has_error(resolve_files('@tabsets')))
+  options(litedown.resource_base = 'https://example.com/a b')
   (has_error(resolve_files('@tabsets')))
 })
