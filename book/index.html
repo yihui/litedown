@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/css/key-buttons.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/css/callout.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/css/tabsets.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.4/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.8/dist/katex.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/css/prism-xcode.min.css">
 <meta name="function-index" content="../function-index.json">
 </head>
@@ -23,7 +23,7 @@
 <header class="frontmatter">
 <div class="title"><h1>litedown: R Markdown Reimagined</h1></div>
 <div class="author"><h2>Yihui Xie</h2></div>
-<div class="date"><h3>2026-12-28</h3></div>
+<div class="date"><h3>2027-01-01</h3></div>
 </header>
 <main>
 <div class="">
@@ -480,7 +480,7 @@ full advantage of its power.<sup class="footnote-ref"><a href="#fn-1" id="fnref-
 <p>In other words, I do not expect that “the (software) world will live as one”. I
 just want to make the HTML world a little bit better.</p>
 <h2 id="sec:overview">Overview</h2>
-<p>The <strong>litedown</strong> package <a href="#ref-R-litedown" class="citation ref-paren-open ref-paren-close">Xie 2026</a> is an attempt to reimagine R Markdown
+<p>The <strong>litedown</strong> package <a href="#ref-R-litedown" class="citation ref-paren-open ref-paren-close">Xie 2027</a> is an attempt to reimagine R Markdown
 with one primary goal—do HTML, and do it well, with the minimalism principle.
 Before LaTeX fans walk away in disappointment, let me quickly clarify that LaTeX
 output is also supported, but please do not expect anything fancy before you
@@ -7993,7 +7993,7 @@ jobs:
           surge ./site &quot;$PREVIEW_DOMAIN&quot;
       - name: Comment preview URL
         if: github.event_name == 'pull_request' &amp;&amp; env.SURGE_TOKEN != ''
-        uses: marocchino/sticky-pull-request-comment@v3
+        uses: marocchino/sticky-pull-request-comment@v4
         with:
           header: surge-preview
           message: |
@@ -8413,13 +8413,13 @@ convert Markdown input to CommonMark output, but it is possible anyway. <a href=
 <em>rbibutils: Read Bibtex Files and Convert Between Bibliography Formats</em>.
 R package version 2.4.1, <a href="https://geobosh.github.io/rbibutils/">https://geobosh.github.io/rbibutils/</a>. 
 </p>
-<p id="ref-R-litedown">Xie Y (2026).
-<em>litedown: A Lightweight Version of R Markdown</em>.
-R package version 1.1.2, <a href="https://github.com/yihui/litedown">https://github.com/yihui/litedown</a>. 
-</p>
 <p id="ref-R-xfun">Xie Y (2026).
 <em>xfun: Supporting Functions for Packages Maintained by Yihui Xie</em>.
 R package version 0.64.2, <a href="https://github.com/yihui/xfun">https://github.com/yihui/xfun</a>. 
+</p>
+<p id="ref-R-litedown">Xie Y (2027).
+<em>litedown: A Lightweight Version of R Markdown</em>.
+R package version 1.1.2, <a href="https://github.com/yihui/litedown">https://github.com/yihui/litedown</a>. 
 </p>
 </div>
 </div>
@@ -8434,7 +8434,7 @@ R package version 0.64.2, <a href="https://github.com/yihui/xfun">https://github
 <script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/js/right-quote.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/js/key-buttons.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/js/callout.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/combine/npm/katex@0.19.4/dist/katex.min.js,npm/katex@0.19.4/dist/contrib/auto-render.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/combine/npm/katex@0.19.8/dist/katex.min.js,npm/katex@0.19.8/dist/contrib/auto-render.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/js/render-katex.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/js/prism-lite.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/pele@1.13.0/dist/pele.global.js" defer></script>
