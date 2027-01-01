@@ -1155,8 +1155,18 @@ jsd_version = local({
 
 jsd_versions = function(pkgs) uapply(pkgs, jsd_version)
 
-# resolve the implicit latest version to current latest version
+# resolve the implicit latest version to current latest version, or replace
+# the jsDelivr base address when a custom base is configured
 jsd_resolve = function(x) {
+  if (!is.null(base <- getOption('litedown.resource_base'))) {
+    if (!is.character(base) || length(base) != 1 || is.na(base) ||
+        !nzchar(base <- trimws(base)) ||
+        !grepl('^https?://[^/?#[:space:]]+(/[^?#[:space:]]*)?$', base))
+      stop("The 'litedown.resource_base' option must be an http(s) URL.")
+    base = sub('/+$', '', base)
+    if (base != 'https://cdn.jsdelivr.net')
+      return(sub('^https://cdn\\.jsdelivr\\.net', base, x))
+  }
   if (!getOption('litedown.jsd_resolve', TRUE)) return(x)
   rs = paste0(c(
     '((?<=https://cdn.jsdelivr.net/combine/)|(?<=,))',

@@ -230,6 +230,16 @@ shorthand `@npm/` (or `@gh/` for GitHub) followed by the package and file name,
 e.g., `css: ["@npm/water.css/out/water.css"]` (see @tab:at-syntax for the
 syntax).
 
+To use an intranet mirror instead of jsDelivr, set the global option
+`litedown.resource_base` to an `http://` or `https://` base address, e.g.,
+`options(litedown.resource_base = "http://static.example.com/jsdelivr")`. The
+mirror should provide the same paths as jsDelivr, including `/combine/` paths
+when combined resources are used. A non-default `litedown.resource_base`
+short-circuits version resolution entirely, regardless of
+`litedown.jsd_resolve`: **litedown** skips package version resolution via the
+jsDelivr API, so specify versions explicitly if needed. This also applies to
+combined resources (`combine/` URLs).
+
 All of these work with **litedown** because it produces ordinary HTML. A few
 stylesheets look slightly off (e.g., a title that is not centered), and you can
 fix that with a few rules as shown above. The examples page above has many of
